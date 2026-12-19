@@ -29,26 +29,12 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
 #menu p{margin:0;color:#d8c9ff;font-size:15px;line-height:1.6}
 .bigbtn{background:#f59e0b;color:#33135e;border:none;border-radius:999px;padding:14px 44px;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #b45309}
 .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b45309}
-.subbtn{background:#2d1b57;color:#fff;border:2px solid #7c3aed;border-radius:999px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer}
 #fuseWrap{display:flex;align-items:center;gap:6px;height:26px}
 #fuseBomb{font-size:22px}
 #fuseTrack{flex:1;height:10px;background:#2d1b57;border-radius:99px;position:relative}
 #fuseBar{height:100%;width:100%;background:repeating-linear-gradient(45deg,#f59e0b 0 8px,#d97706 8px 16px);border-radius:99px}
 #fuseFlame{position:absolute;top:-9px;font-size:18px;transform:translateX(-50%)}
 #ver{text-align:center;color:#8b7bb8;font-size:12px}
-#handBox{position:absolute;right:8px;top:8px;width:92px;z-index:7;display:none;background:transparent;border-radius:10px;padding:4px;pointer-events:none}
-#handBox video{opacity:.38}
-#handBox canvas{opacity:.85}
-#handBox.skeleton video{opacity:0}
-#handBox.skeleton canvas{opacity:1}
-#handBox.off video,#handBox.off canvas{display:none}
-#handToggle{pointer-events:auto;position:absolute;right:0;top:-6px;background:rgba(45,27,87,.75);color:#fff;border:1px solid #7c3aed;border-radius:999px;font-size:11px;padding:2px 7px;cursor:pointer;z-index:8}
-#handBox video{width:100%;border-radius:7px;transform:scaleX(-1);display:block}
-#handBox canvas{position:absolute;left:4px;top:4px;width:calc(100% - 8px);transform:scaleX(-1);pointer-events:none}
-#handStatus{font-size:10px;color:#fff;text-align:center;padding:2px 4px;background:rgba(0,0,0,.45);border-radius:7px;text-shadow:0 1px 2px #000}
-#cursor{position:absolute;width:26px;height:26px;border:3px solid #4ade80;border-radius:50%;z-index:8;display:none;pointer-events:none;transform:translate(-50%,-50%)}
-#cursor.pinch{background:rgba(74,222,128,.45);width:20px;height:20px}
-#cursor.fist{border:none;width:44px;height:44px;font-size:38px;line-height:44px;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 #demoLabel{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;display:none;background:rgba(49,19,94,.85);border:2px solid #f59e0b;color:#fff;border-radius:999px;padding:5px 16px;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
 #result{flex-direction:column}
 #result .beat{font-size:26px;font-weight:900;color:#fde047;text-shadow:0 2px 0 #b45309,0 4px 14px rgba(0,0,0,.6)}
@@ -70,20 +56,17 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
     <div id="command"><span></span></div>
     <div id="demoLabel"></div>
     <div id="result"></div>
-    <div id="cursor"></div>
-    <div id="handBox"><video id="handVideo" playsinline muted></video><canvas id="handCanvas" width="104" height="78"></canvas><button id="handToggle" title="預覽：透明/骨架/關閉">👁透明</button><div id="handStatus">手部模式準備中…</div></div>
     <div id="menu">
       <div style="font-size:64px">🎮🐱💣</div>
       <h1>阿姆微遊戲工坊</h1>
-      <p>每關先看示範、跟著節拍倒數 3・2・1，<br>在節拍內完成指令！戳、切、拖、轉、擦、畫，<br>連續過關節拍越來越快，<br>炸彈引線燒完就扣一條命，共 4 條命，喵！</p>
+      <p>每關先看示範、跟著節拍倒數 3・2・1，<br>在節拍內完成指令！戳、切、拖、轉、擦、畫、拔、敲、打，<br>連續過關節拍越來越快，<br>炸彈引線燒完就扣一條命，共 4 條命，喵！</p>
       <p id="bestLine"></p>
       <button class="bigbtn" id="startBtn">▶ 開始工坊</button>
-      <button class="subbtn" id="handBtn">📷 相機手部模式（選配）</button>
-      <p style="font-size:12px">手部模式：握拳✊就自動抓到物件，不用對準游標！跟著節拍揮、戳、拉、搖就好。預覽半透明不擋畫面，點👁可切骨架/關閉。畫面只在本機處理，不上傳。</p>
+      <p style="font-size:12px">👆 純觸控遊玩，共 20 個無厘頭微遊戲！拔鼻毛、敲鼓、打巴掌、擠痘痘…速度越快數量越多，成功還有搞笑演出，喵！</p>
     </div>
   </div>
   <div id="fuseWrap"><div id="fuseBomb">💣</div><div id="fuseTrack"><div id="fuseBar"></div><div id="fuseFlame">🔥</div></div></div>
-  <div id="ver">v20261219d · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
+  <div id="ver">v20261219e · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
 </div>
 <script>
 "use strict";
@@ -96,49 +79,74 @@ function segCircle(x1,y1,x2,y2,cx,cy,r){
   let t=L2?((cx-x1)*dx+(cy-y1)*dy)/L2:0; t=clamp(t,0,1);
   return dist(x1+t*dx,y1+t*dy,cx,cy)<=r;
 }
-function speedLevel(round,hand){return Math.min(7,Math.floor((round-1)/(hand?6:5))+1);} /* v_d: hand mode accelerates one step slower */
+function speedLevel(round){return Math.min(7,Math.floor((round-1)/5)+1);}
 function timeLimit(level){return Math.max(2.3,5-(level-1)*0.45);}
 function bpmFor(level){return Math.min(196,112+(level-1)*14);}
+/* v_e quantity difficulty: target counts grow with speed level (lv1 -> lv7),
+   capped so count x per-action time stays inside the beat-quantized limit. */
+function qtyFor(id,lv){
+ switch(id){
+  case "balloon":return Math.min(7,2+lv);          /* 3 -> 7 */
+  case "fruit":return Math.min(5,1+lv);            /* 2 -> 5 */
+  case "stars":return lv>=5?4:3;                   /* 3 -> 4 */
+  case "coins":return Math.min(4,1+Math.ceil(lv/2));/* 2 -> 4 */
+  case "gear":return (2.4+lv*0.35)/2;              /* turns 1.38 -> 2.43 */
+  case "wipe":return 0.60+lv*0.03;                 /* 63% -> 81% */
+  case "mole":return Math.min(4,1+Math.ceil(lv/2));/* 2 -> 4 */
+  case "connect":return 1;
+  case "feed":return Math.min(3,1+Math.floor((lv+1)/3));/* 1 -> 3 cakes */
+  case "mosquito":return Math.min(4,2+Math.floor(lv/3));/* 2 -> 4 */
+  case "zipper":return 0.85+lv*0.015;              /* pull ratio */
+  case "shake":return 1500+lv*250;                 /* shake energy 1750 -> 3250 */
+  case "nose":return Math.min(5,1+lv);             /* hairs 2 -> 5 */
+  case "drum":return Math.min(6,2+lv);             /* beats 3 -> 6 */
+  case "slap":return Math.min(5,2+Math.floor((lv-1)/2));/* slaps 2 -> 5 */
+  case "pimple":return Math.min(6,1+lv);           /* pimples 2 -> 6 */
+  case "brush":return Math.min(9,3+lv);            /* strokes 4 -> 9 */
+  case "candle":return Math.min(5,1+lv);           /* candles 2 -> 5 */
+  case "itch":return 800+lv*130;                   /* rub distance 930 -> 1710 */
+  case "wake":return Math.min(10,5+lv);            /* shake reversals 6 -> 10 */
+  default:return 1;}}
 function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
 const GAMES=[
 {id:"balloon",cmd:"戳破！",hint:"戳破全部氣球，喵！",
- setup(lv,r){const n=Math.min(6,2+lv),items=[];for(let i=0;i<n;i++)items.push({x:60+r()*280,y:90+r()*330,r:34,pop:false,hue:Math.floor(r()*360)});return{items};},
+ setup(lv,r){const n=qtyFor("balloon",lv),items=[];for(let i=0;i<n;i++)items.push({x:60+r()*280,y:90+r()*330,r:34,pop:false,hue:Math.floor(r()*360)});return{items};},
  pointer(g,t,x,y){if(t==="down")for(const b of g.items)if(!b.pop&&dist(x,y,b.x,b.y)<=b.r+8)b.pop=true;},
  win(g){return g.items.every(b=>b.pop);}},
 {id:"fruit",cmd:"切開！",hint:"快速滑切全部水果，喵！",
- setup(lv,r){const n=Math.min(5,2+lv),items=[],e=["🍉","🍎","🍊","🍋","🍓"];for(let i=0;i<n;i++)items.push({x:70+r()*260,y:110+r()*300,r:36,cut:false,e:e[i%e.length],vx:(r()-.5)*30});return{items};},
+ setup(lv,r){const n=qtyFor("fruit",lv),items=[],e=["🍉","🍎","🍊","🍋","🍓"];for(let i=0;i<n;i++)items.push({x:70+r()*260,y:110+r()*300,r:36,cut:false,e:e[i%e.length],vx:(r()-.5)*30});return{items};},
  update(g,dt){for(const f of g.items){if(f.cut)continue;f.x+=f.vx*dt;if(f.x<45||f.x>355)f.vx*=-1;}},
  pointer(g,t,x,y,px,py,dtMs){if(t==="move"&&px!=null){const sp=dist(x,y,px,py)/Math.max(1,dtMs);if(sp>0.35)for(const f of g.items)if(!f.cut&&segCircle(px,py,x,y,f.x,f.y,f.r))f.cut=true;}},
  win(g){return g.items.every(f=>f.cut);}},
-{id:"stars",cmd:"接住！",hint:"拖籃子接住 3 顆星星，喵！",
- setup(lv,r){return{basketX:200,stars:[],caught:0,need:3,spawnT:0,fall:150+lv*35,r};},
- update(g,dt){g.spawnT-=dt;if(g.spawnT<=0){g.spawnT=0.55;g.stars.push({x:35+g.r()*330,y:-20});}
+{id:"stars",cmd:"接住！",hint:"拖籃子接住星星，喵！",
+ setup(lv,r){return{basketX:200,stars:[],caught:0,need:qtyFor("stars",lv),spawnT:0,spawnInt:Math.max(.26,.52-lv*.037),fall:150+lv*35,r};},
+ update(g,dt){g.spawnT-=dt;if(g.spawnT<=0){g.spawnT=g.spawnInt;g.stars.push({x:35+g.r()*330,y:-20});}
    for(const s of g.stars){s.y+=g.fall*dt;if(!s.done&&s.y>448&&s.y<492&&Math.abs(s.x-g.basketX)<52){s.done=true;g.caught++;}if(s.y>540)s.done=true;}
    g.stars=g.stars.filter(s=>!s.done);},
  pointer(g,t,x){if(t==="down"||t==="move")g.basketX=clamp(x,45,355);},
  win(g){return g.caught>=g.need;}},
 {id:"coins",cmd:"存錢！",hint:"把金幣拖進存錢筒，喵！",
- setup(lv,r){const n=Math.min(4,2+Math.ceil(lv/2)),items=[];for(let i=0;i<n;i++)items.push({x:60+r()*280,y:330+r()*130,r:26,got:false});return{items,pig:{x:200,y:120,r:58},drag:null};},
+ setup(lv,r){const n=qtyFor("coins",lv),items=[];for(let i=0;i<n;i++)items.push({x:60+r()*280,y:330+r()*130,r:26,got:false});return{items,pig:{x:200,y:120,r:58},drag:null};},
  pointer(g,t,x,y){
    if(t==="down"){g.drag=null;let bd=1e9;for(const c of g.items){const d=dist(x,y,c.x,c.y);if(!c.got&&d<=c.r+26&&d<bd){bd=d;g.drag=c;}}}
    else if(t==="move"&&g.drag){g.drag.x=x;g.drag.y=y;if(dist(x,y,g.pig.x,g.pig.y)<g.pig.r+20){g.drag.got=true;g.drag=null;}}
    else if(t==="up")g.drag=null;},
  win(g){return g.items.every(c=>c.got);}},
 {id:"gear",cmd:"轉起來！",hint:"繞圈滑動轉齒輪，喵！",
- setup(lv){return{cx:200,cy:260,r:105,angle:0,total:0,need:Math.PI*(2.4+lv*0.35),lastA:null};},
+ setup(lv){return{cx:200,cy:260,r:105,angle:0,total:0,need:qtyFor("gear",lv)*Math.PI*2,lastA:null};},
  pointer(g,t,x,y){
    if(t==="down")g.lastA=Math.atan2(y-g.cy,x-g.cx);
    else if(t==="move"&&g.lastA!=null){const a=Math.atan2(y-g.cy,x-g.cx);let d=a-g.lastA;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;g.angle+=d;g.total+=Math.abs(d);g.lastA=a;}
    else if(t==="up")g.lastA=null;},
  win(g){return g.total>=g.need;}},
 {id:"wipe",cmd:"擦乾淨！",hint:"來回擦，露出圖案，喵！",
- setup(lv){const cols=8,rows=10,cells=new Array(cols*rows).fill(false);return{cols,rows,cells,need:0.72};},
+ setup(lv){const cols=8,rows=10,cells=new Array(cols*rows).fill(false);return{cols,rows,cells,need:qtyFor("wipe",lv)};},
  pointer(g,t,x,y){if(t==="down"||t==="move"){const cw=SW/g.cols,ch=SH/g.rows;
    for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++){const cx=(i+.5)*cw,cy=(j+.5)*ch;if(dist(x,y,cx,cy)<52)g.cells[j*g.cols+i]=true;}}},
  win(g){return g.cells.filter(Boolean).length/g.cells.length>=g.need;}},
 {id:"mole",cmd:"敲地鼠！",hint:"敲地鼠，別敲炸彈，喵！",
- setup(lv,r){return{holes:[0,1,2,3,4,5,6,7,8].map(i=>({x:80+(i%3)*120,y:150+Math.floor(i/3)*130})),active:-1,isBomb:false,t:0,hit:0,need:lv>=5?3:2,life:Math.max(.7,1.25-lv*.09),r};},
+ setup(lv,r){return{holes:[0,1,2,3,4,5,6,7,8].map(i=>({x:80+(i%3)*120,y:150+Math.floor(i/3)*130})),active:-1,isBomb:false,t:0,hit:0,need:qtyFor("mole",lv),life:Math.max(.75,1.3-lv*.08),r};},
  update(g,dt){g.t-=dt;if(g.t<=0){g.active=Math.floor(g.r()*9);g.isBomb=g.r()<0.18;g.t=g.life;}},
  pointer(g,t,x,y){if(t==="down"&&g.active>=0){const h=g.holes[g.active];if(dist(x,y,h.x,h.y)<52){if(g.isBomb)g.bombed=true;else{g.hit++;g.active=-1;g.t=0.12;}}}},
  win(g){return g.hit>=g.need;},fail(g){return !!g.bombed;}},
@@ -150,46 +158,107 @@ const GAMES=[
    else if(t==="up"&&!g.done){g.drawing=false;g.path=[];}},
  win(g){return !!g.done;}},
 {id:"feed",cmd:"餵我！",hint:"把蛋糕拖到阿姆嘴邊，喵！",
- setup(lv,r){return{cake:{x:70+r()*260,y:400+r()*60,r:34},mouth:{x:200,y:215,r:52},drag:false};},
+ setup(lv,r){const n=qtyFor("feed",lv),cakes=[];for(let i=0;i<n;i++)cakes.push({x:80+i*(240/Math.max(1,n-1||1))+(n===1?120:0),y:420+r()*40,r:34,got:false});
+   return{cakes,mouth:{x:200,y:215,r:52},drag:null,fed:0,need:n};},
  pointer(g,t,x,y){
-   if(t==="down"&&dist(x,y,g.cake.x,g.cake.y)<g.cake.r+30)g.drag=true;
-   else if(t==="move"&&g.drag){g.cake.x=x;g.cake.y=y;if(dist(x,y,g.mouth.x,g.mouth.y)<g.mouth.r+18)g.fed=true;}
-   else if(t==="up")g.drag=false;},
- win(g){return !!g.fed;}},
-{id:"mosquito",cmd:"拍蚊子！",hint:"拍中蚊子 3 次，喵！",
- setup(lv,r){return{x:200,y:260,vx:110+lv*35,vy:90+lv*28,hit:0,need:3,r};},
+   if(t==="down"){g.drag=null;let bd=1e9;for(const c of g.cakes){const d=dist(x,y,c.x,c.y);if(!c.got&&d<c.r+30&&d<bd){bd=d;g.drag=c;}}}
+   else if(t==="move"&&g.drag){g.drag.x=x;g.drag.y=y;
+     if(dist(x,y,g.mouth.x,g.mouth.y)<g.mouth.r+18){g.drag.got=true;g.fed++;g.drag=null;}}
+   else if(t==="up")g.drag=null;},
+ win(g){return g.fed>=g.need;}},
+{id:"mosquito",cmd:"拍蚊子！",hint:"拍中蚊子，喵！",
+ setup(lv,r){return{x:200,y:260,vx:110+lv*35,vy:90+lv*28,hit:0,need:qtyFor("mosquito",lv),r};},
  update(g,dt){g.x+=g.vx*dt;g.y+=g.vy*dt;if(g.x<40||g.x>360)g.vx*=-1;if(g.y<70||g.y>450)g.vy*=-1;g.x=clamp(g.x,35,365);g.y=clamp(g.y,65,455);},
  pointer(g,t,x,y){if(t==="down"&&dist(x,y,g.x,g.y)<48){g.hit++;g.x=60+g.r()*280;g.y=90+g.r()*330;}},
  win(g){return g.hit>=g.need;}},
 {id:"zipper",cmd:"拉上去！",hint:"把拉鍊往上拉到底，喵！",
- setup(lv){return{x:200,top:80,bottom:450,y:450,drag:false,need:0.92};},
+ setup(lv){return{x:200,top:80,bottom:450,y:450,drag:false,need:qtyFor("zipper",lv)};},
  pointer(g,t,x,y){
    if(t==="down"&&dist(x,y,g.x,g.y)<74)g.drag=true;
    else if(t==="move"&&g.drag)g.y=clamp(y,g.top,g.bottom);
    else if(t==="up")g.drag=false;},
  win(g){return (g.bottom-g.y)/(g.bottom-g.top)>=g.need;}},
 {id:"shake",cmd:"搖一搖！",hint:"快速左右滑，搖好飲料，喵！",
- setup(lv){return{energy:0,need:2600+lv*500,lastX:null,lastDir:0,shake:0};},
+ setup(lv){return{energy:0,need:qtyFor("shake",lv),lastX:null,lastDir:0,shake:0};},
  pointer(g,t,x,y){
    if(t==="down"){g.lastX=x;g.lastDir=0;}
    else if(t==="move"&&g.lastX!=null){const dx=x-g.lastX;if(Math.abs(dx)>6){const dir=Math.sign(dx);if(g.lastDir&&dir!==g.lastDir)g.energy+=Math.abs(dx)*3;else g.energy+=Math.abs(dx);g.lastDir=dir;g.shake=clamp(g.energy/g.need,0,1);}g.lastX=x;}
    else if(t==="up")g.lastX=null;},
- win(g){return g.energy>=g.need;}}
+ win(g){return g.energy>=g.need;}},
+{id:"nose",cmd:"拔鼻毛！",hint:"快速往上滑，拔掉鼻毛，喵！",
+ setup(lv,r){const n=qtyFor("nose",lv),items=[];
+   for(let i=0;i<n;i++)items.push({x:(i%2?228:172)+(r()-.5)*26,y:318,len:44+r()*26,plucked:false});
+   return{items,anchorY:null,tears:0};},
+ pointer(g,t,x,y){
+   if(t==="down")g.anchorY=y;
+   else if(t==="move"&&g.anchorY!=null&&y-g.anchorY<-48){
+     const h=g.items.find(i=>!i.plucked);if(h){h.plucked=true;g.tears++;}
+     g.anchorY=y;}
+   else if(t==="up")g.anchorY=null;},
+ win(g){return g.items.every(i=>i.plucked);}},
+{id:"drum",cmd:"敲鼓！",hint:"跟著節拍敲鼓面，喵！",
+ setup(lv){return{cx:200,cy:270,r:118,hits:0,need:qtyFor("drum",lv),bounce:0,cool:0};},
+ update(g,dt){g.bounce=Math.max(0,g.bounce-dt*4);g.cool=Math.max(0,g.cool-dt);},
+ pointer(g,t,x,y){if(t==="down"&&g.cool<=0&&dist(x,y,g.cx,g.cy)<=g.r+10){g.hits++;g.bounce=1;g.cool=0.16;}},
+ win(g){return g.hits>=g.need;}},
+{id:"slap",cmd:"打巴掌！",hint:"快速橫滑打臉，喵！",
+ setup(lv){return{hits:0,need:qtyFor("slap",lv),red:0,flash:0,anchorX:null,side:1};},
+ update(g,dt){g.flash=Math.max(0,g.flash-dt*3);},
+ pointer(g,t,x,y){
+   if(t==="down")g.anchorX=x;
+   else if(t==="move"&&g.anchorX!=null&&Math.abs(x-g.anchorX)>75){
+     g.side=x>g.anchorX?1:-1;g.hits++;g.red=Math.min(1,g.hits/g.need);g.flash=1;g.anchorX=x;}
+   else if(t==="up")g.anchorX=null;},
+ win(g){return g.hits>=g.need;}},
+{id:"pimple",cmd:"擠痘痘！",hint:"戳中全部痘痘，喵！",
+ setup(lv,r){const n=qtyFor("pimple",lv),spots=[[140,190],[262,180],[200,250],[120,300],[285,305],[205,150]],items=[];
+   for(let i=0;i<n;i++)items.push({x:spots[i][0]+(r()-.5)*24,y:spots[i][1]+(r()-.5)*24,r:24,popped:false});
+   return{items};},
+ pointer(g,t,x,y){if(t==="down")for(const p of g.items)if(!p.popped&&dist(x,y,p.x,p.y)<=p.r+18)p.popped=true;},
+ win(g){return g.items.every(p=>p.popped);}},
+{id:"brush",cmd:"刷牙！",hint:"來回滑動刷出泡沫，喵！",
+ setup(lv){return{strokes:0,need:qtyFor("brush",lv),foam:0,lastX:null,lastDir:0};},
+ pointer(g,t,x,y){
+   if(t==="down"){g.lastX=x;g.lastDir=0;}
+   else if(t==="move"&&g.lastX!=null){const dx=x-g.lastX;
+     if(Math.abs(dx)>45){const dir=Math.sign(dx);
+       if(g.lastDir&&dir!==g.lastDir){g.strokes++;g.foam=Math.min(1,g.strokes/g.need);}
+       g.lastDir=dir;g.lastX=x;}}
+   else if(t==="up")g.lastX=null;},
+ win(g){return g.strokes>=g.need;}},
+{id:"candle",cmd:"吹蠟燭！",hint:"點火焰或往上滑吹熄，喵！",
+ setup(lv){const n=qtyFor("candle",lv),items=[];
+   for(let i=0;i<n;i++)items.push({x:n===1?200:90+i*(220/(n-1)),y:330,lit:true});
+   return{items,anchorY:null};},
+ pointer(g,t,x,y){
+   if(t==="down"){g.anchorY=y;
+     for(const c of g.items)if(c.lit&&dist(x,y,c.x,c.y-78)<50)c.lit=false;}
+   else if(t==="move"&&g.anchorY!=null&&y-g.anchorY<-55){
+     const c=g.items.find(i=>i.lit);if(c)c.lit=false;g.anchorY=y;}
+   else if(t==="up")g.anchorY=null;},
+ win(g){return g.items.every(c=>!c.lit);}},
+{id:"itch",cmd:"抓癢！",hint:"在癢點來回抓，喵！",
+ setup(lv,r){return{spot:{x:150+r()*100,y:190+r()*90},progress:0,need:qtyFor("itch",lv),last:null};},
+ pointer(g,t,x,y){
+   if(t==="down")g.last={x,y};
+   else if(t==="move"&&g.last){if(dist(x,y,g.spot.x,g.spot.y)<135)g.progress+=dist(x,y,g.last.x,g.last.y);g.last={x,y};}
+   else if(t==="up")g.last=null;},
+ win(g){return g.progress>=g.need;}},
+{id:"wake",cmd:"搖醒！",hint:"左右滑搖醒阿姆，喵！",
+ setup(lv){return{reversals:0,need:qtyFor("wake",lv),lastX:null,lastDir:0,progress:0};},
+ pointer(g,t,x,y){
+   if(t==="down"){g.lastX=x;g.lastDir=0;}
+   else if(t==="move"&&g.lastX!=null){const dx=x-g.lastX;
+     if(Math.abs(dx)>55){const dir=Math.sign(dx);
+       if(g.lastDir&&dir!==g.lastDir){g.reversals++;g.progress=Math.min(1,g.reversals/g.need);}
+       g.lastDir=dir;g.lastX=x;}}
+   else if(t==="up")g.lastX=null;},
+ win(g){return g.reversals>=g.need;}}
 ];
 function newGame(def,level,seed){const g=def.setup(level,mulberry(seed));g.def=def;g.level=level;return g;}
-/* hand mapping: camera is 4:3 landscape, stage is portrait. Mapping the full
-   frame made the bottom of the stage need fingertip at the very frame edge,
-   so the cursor lived in the upper half. Inset-calibrate: the middle
-   region of the camera view maps to the full stage. */
-const HAND_IN={x0:.16,x1:.84,y0:.20,y1:.80}; /* v_d: tighter inset, small hand movement covers full stage; clamp accepts frame edges */
-function mapHand(tipX,tipY){
- const mx=1-tipX; /* front camera mirror */
- return{x:clamp((mx-HAND_IN.x0)/(HAND_IN.x1-HAND_IN.x0),0,1)*SW,
-        y:clamp((tipY-HAND_IN.y0)/(HAND_IN.y1-HAND_IN.y0),0,1)*SH};}
-function pinchNext(prev,d){return prev?d<0.095:d<0.072;} /* hysteresis, looser than v_a 0.055 */
-function flowTiming(level,seen,hand){const beat=60/bpmFor(level),demoBeats=seen?2:4;
+function flowTiming(level,seen){const beat=60/bpmFor(level),demoBeats=seen?2:4;
  return{beat,demoBeats,demo:demoBeats*beat,count:3*beat,
-  limit:(Math.max(4,Math.round(timeLimit(level)/beat))+(hand?2:0))*beat};} /* v_d: hand mode +2 beats camera-latency compensation */
+  limit:Math.max(4,Math.round(timeLimit(level)/beat))*beat};}
 function isBeatHit(offsetSec){return offsetSec<=0.12;}
 function demoKeyframes(id,g){
  const K=[];const P=(x,y,press)=>K.push({x,y,press:!!press});
@@ -201,10 +270,18 @@ function demoKeyframes(id,g){
  else if(id==="wipe"){P(60,120,1);P(340,120,1);P(60,260,1);P(340,260,1);P(60,400,1);P(340,400,1);}
  else if(id==="mole")for(const i of[4,0,8,2]){P(g.holes[i].x,g.holes[i].y+70);P(g.holes[i].x,g.holes[i].y-8,1);}
  else if(id==="connect"){P(g.a.x,g.a.y,1);P(200,260,1);P(g.b.x,g.b.y,1);}
- else if(id==="feed"){P(g.cake.x,g.cake.y,1);P(g.mouth.x,g.mouth.y,1);}
+ else if(id==="feed"){P(g.cakes[0].x,g.cakes[0].y,1);P(g.mouth.x,g.mouth.y,1);}
  else if(id==="mosquito")for(const q of[[120,160],[300,220],[170,360],[290,140]]){P(q[0],q[1]+64);P(q[0],q[1],1);}
  else if(id==="zipper"){P(g.x,g.bottom,1);P(g.x,g.top+16,1);}
  else if(id==="shake")for(let i=0;i<6;i++)P(i%2?292:108,300,1);
+ else if(id==="nose"){P(200,392,1);P(200,268,1);P(200,392,1);P(200,268,1);}
+ else if(id==="drum")for(let i=0;i<3;i++){P(200,168);P(200,270,1);}
+ else if(id==="slap"){P(56,250,1);P(344,250,1);P(56,250,1);P(344,250,1);}
+ else if(id==="pimple")for(const q of g.items.slice(0,3)){P(q.x,q.y+72);P(q.x,q.y,1);}
+ else if(id==="brush"){P(104,338,1);P(296,338,1);P(104,338,1);P(296,338,1);P(104,338,1);P(296,338,1);}
+ else if(id==="candle")for(const c of g.items.slice(0,3)){P(c.x,c.y+56,1);P(c.x,c.y-78,1);}
+ else if(id==="itch"){P(g.spot.x-70,g.spot.y,1);P(g.spot.x+70,g.spot.y,1);P(g.spot.x-70,g.spot.y+30,1);P(g.spot.x+70,g.spot.y+30,1);}
+ else if(id==="wake"){P(96,300,1);P(304,300,1);P(96,300,1);P(304,300,1);P(96,300,1);P(304,300,1);}
  else P(200,260,1);
  return K;}
 function demoPoint(id,g,t){
@@ -219,7 +296,15 @@ function demoApply(id,g,p,t){
  else if(id==="wipe"){const cw=SW/g.cols,ch=SH/g.rows;for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++)if(dist(p.x,p.y,(i+.5)*cw,(j+.5)*ch)<52)g.cells[j*g.cols+i]=true;}
  else if(id==="mole"){g.active=[4,0,8,2][Math.min(3,Math.floor(t*4))];g.isBomb=false;}
  else if(id==="connect")g.path=[{x:g.a.x,y:g.a.y},{x:p.x,y:p.y}];
- else if(id==="feed"){g.cake.x=p.x;g.cake.y=p.y;}
+ else if(id==="feed"){const c=g.cakes[0];c.x=p.x;c.y=p.y;if(t>0.92&&!c.got){c.got=true;g.fed=1;}}
+ else if(id==="nose"){const k=Math.floor(t*g.items.length);g.items.forEach((h,i)=>h.plucked=i<k);g.tears=k;}
+ else if(id==="drum"){g.hits=Math.floor(t*g.need);g.bounce=Math.abs(Math.sin(t*12));}
+ else if(id==="slap"){g.hits=Math.floor(t*g.need);g.red=t;g.flash=p.press?1:0.3;g.side=p.x>200?1:-1;}
+ else if(id==="pimple"){const k=Math.floor(t*g.items.length);g.items.forEach((q,i)=>q.popped=i<k);}
+ else if(id==="brush"){g.strokes=Math.floor(t*g.need);g.foam=t;}
+ else if(id==="candle"){const k=Math.floor(t*g.items.length);g.items.forEach((c,i)=>c.lit=i>=k);}
+ else if(id==="itch")g.progress=t*g.need;
+ else if(id==="wake"){g.reversals=Math.floor(t*g.need);g.progress=t;}
  else if(id==="mosquito"){g.x=200+Math.sin(t*9)*130;g.y=250+Math.cos(t*7)*130;}
  else if(id==="zipper")g.y=clamp(p.y,g.top,g.bottom);
  else if(id==="shake")g.shake=clamp(t,0,1);
@@ -227,68 +312,6 @@ function demoApply(id,g,p,t){
  else if(id==="fruit")for(const f of g.items)if(dist(p.x,p.y,f.x,f.y)<=f.r)f.cut=true;
 }
 
-/* ---- v_c: fist = auto-grab, rhythm gesture actions (hand mode) ---- */
-/* Chang feedback: aiming a cursor at objects then moving is slow and
-   misjudges. Fist auto-grabs the target; a simple beat-timed motion
-   (thrust / swing / lift / shake) performs the action. Fail only on time. */
-function fistScore(lm){ /* 0..1, fraction of 4 fingers curled */
- if(!lm||lm.length<21)return 0;
- const w=lm[0];let curled=0;
- const F=[[8,6],[12,10],[16,14],[20,18]]; /* tip, pip */
- for(const[t,p]of F){
-  const dt=dist(lm[t].x,lm[t].y,w.x,w.y),dp=dist(lm[p].x,lm[p].y,w.x,w.y);
-  if(dt<dp*1.25)curled++;} /* open finger: tip far beyond pip; fist: tip folds back */
- return curled/4;}
-function fistNext(prev,score){return prev?score>0.1:score>=0.5;} /* v_d: half-fist (2/4 fingers) counts */ /* hysteresis */
-function palmScale(lm){return dist(lm[0].x,lm[0].y,lm[9].x,lm[9].y);} /* grows when hand pushes toward camera */
-const TOOLS={balloon:"📌",fruit:"🔪",stars:"🧺",coins:"🪙",gear:"✊",wipe:"🧽",mole:"🔨",connect:"🖍️",feed:"🍰",mosquito:"✋",zipper:"✊",shake:"🧋"};
-const GEST={swing:380,press:300,lift:55,cd:300}; /* v_d: lower thresholds, shorter cooldown */ /* px/s thresholds, forgiving; cd ms between auto-actions */
-function handGesture(g,ev){ /* ev:{type:'on'|'off'|'move',x,y,vx,vy,thrust,t} mutates g, returns action name or null */
- const id=g.def.id;g.hand={x:ev.x,y:ev.y,fist:ev.type!=="off",tool:TOOLS[id]};
- const ready=!g.actT||ev.t-g.actT>=GEST.cd;
- const act=name=>{g.actT=ev.t;return name;};
- const speed=Math.hypot(ev.vx||0,ev.vy||0);
- const press=ev.thrust||(ev.vy||0)>GEST.press;      /* push forward or press down */
- const swing=Math.abs(ev.vx||0)>GEST.swing;          /* fast horizontal wave */
- if(ev.type==="on"){g.grabY=ev.y;g.grabX=ev.x;g.lastHX=ev.x;g.lastHY=ev.y;g.lastDir=0;
-   if(id==="coins"){g.drag=g.items.find(c=>!c.got)||null;if(g.drag)g.hl={x:g.drag.x,y:g.drag.y,r:44};}
-   if(id==="feed")g.hl={x:g.cake.x,y:g.cake.y,r:52};
-   if(id==="zipper")g.hl={x:g.x,y:g.y,r:48};
-   if(id==="connect"){g.drawing=true;g.path=[{x:g.a.x,y:g.a.y}];}
-   return "grab";}
- if(ev.type==="off"){g.drag=null;g.hl=null;
-   if(id==="connect"&&!g.done){g.drawing=false;g.path=[];}
-   return "release";}
- /* move while fist held */
- const moved=dist(ev.x,ev.y,g.lastHX!=null?g.lastHX:ev.x,g.lastHY!=null?g.lastHY:ev.y);
- if(id==="balloon"){const b=g.items.find(b=>!b.pop);g.hl=b?{x:b.x,y:b.y,r:b.r+14}:null;
-   if(ready&&press&&b){b.pop=true;return act("pop");}}
- else if(id==="fruit"){const f=g.items.find(f=>!f.cut);g.hl=f?{x:f.x,y:f.y,r:f.r+14}:null;
-   if(ready&&swing&&f){f.cut=true;return act("cut");}}
- else if(id==="stars"){g.basketX=clamp(ev.x,45,355);g.hl={x:g.basketX,y:472,r:56};}
- else if(id==="coins"){if(!g.drag)g.drag=g.items.find(c=>!c.got)||null;
-   if(g.drag){g.drag.x=ev.x;g.drag.y=ev.y;g.hl={x:ev.x,y:ev.y,r:44};
-     if(ev.y<g.pig.y+120||dist(ev.x,ev.y,g.pig.x,g.pig.y)<g.pig.r+30){g.drag.got=true;g.drag=null;g.hl=null;return act("coin");}}}
- else if(id==="gear"){g.total+=moved/g.r*1.6;g.angle+=moved/g.r*1.6;g.hl={x:g.cx,y:g.cy,r:g.r+24};}
- else if(id==="wipe"){const cw=SW/g.cols,ch=SH/g.rows;
-   for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++)
-     if(dist(ev.x,ev.y,(i+.5)*cw,(j+.5)*ch)<72)g.cells[j*g.cols+i]=true;}
- else if(id==="mole"){const h=g.active>=0?g.holes[g.active]:null;g.hl=h?{x:h.x,y:h.y-8,r:52}:null;
-   if(ready&&press&&h){if(g.isBomb){g.active=-1;g.t=0.15;return act("bombMiss");} /* forgiving: no death, just miss */
-     g.hit++;g.active=-1;g.t=0.12;return act("hit");}}
- else if(id==="connect"){if(g.drawing){g.path.push({x:ev.x,y:ev.y});
-     if(dist(ev.x,ev.y,g.b.x,g.b.y)<84)g.done=true;}}
- else if(id==="feed"){g.cake.x=ev.x;g.cake.y=ev.y;g.hl={x:ev.x,y:ev.y,r:52};
-   if(ev.y<g.mouth.y+90||dist(ev.x,ev.y,g.mouth.x,g.mouth.y)<g.mouth.r+30){g.fed=true;return act("fed");}}
- else if(id==="mosquito"){g.hl={x:g.x,y:g.y,r:48};
-   if(ready&&speed>GEST.swing){g.hit++;g.x=60+g.r()*280;g.y=90+g.r()*330;return act("slap");}}
- else if(id==="zipper"){g.y=clamp(ev.y,g.top,g.bottom);g.hl={x:g.x,y:g.y,r:48};}
- else if(id==="shake"){const dx=ev.x-(g.lastHX!=null?g.lastHX:ev.x);
-   if(Math.abs(dx)>6){const dir=Math.sign(dx);
-     g.energy+=Math.abs(dx)*((g.lastDir&&dir!==g.lastDir)?6:2.4);g.lastDir=dir;
-     g.shake=clamp(g.energy/g.need,0,1);}}
- g.lastHX=ev.x;g.lastHY=ev.y;
- return null;}
 /* ================= LOGIC END ================= */
 
 /* ================= AUDIO ================= */
@@ -325,7 +348,7 @@ document.getElementById("muteBtn").onclick=e=>{muted=!muted;e.target.textContent
 
 /* ================= RENDER ================= */
 const cv=document.getElementById("stage"),ctx=cv.getContext("2d");
-const BGS={balloon:["#38bdf8","#bae6fd"],fruit:["#fef3c7","#fde68a"],stars:["#1e1b4b","#312e81"],coins:["#fef9c3","#fde047"],gear:["#334155","#64748b"],wipe:["#e0f2fe","#7dd3fc"],mole:["#86efac","#4ade80"],connect:["#312e81","#1e1b4b"],feed:["#fce7f3","#f9a8d4"],mosquito:["#d9f99d","#a3e635"],zipper:["#e0e7ff","#a5b4fc"],shake:["#ffedd5","#fdba74"]};
+const BGS={balloon:["#38bdf8","#bae6fd"],fruit:["#fef3c7","#fde68a"],stars:["#1e1b4b","#312e81"],coins:["#fef9c3","#fde047"],gear:["#334155","#64748b"],wipe:["#e0f2fe","#7dd3fc"],mole:["#86efac","#4ade80"],connect:["#312e81","#1e1b4b"],feed:["#fce7f3","#f9a8d4"],mosquito:["#d9f99d","#a3e635"],zipper:["#e0e7ff","#a5b4fc"],shake:["#ffedd5","#fdba74"],nose:["#ffe4e6","#fda4af"],drum:["#7f1d1d","#dc2626"],slap:["#fef3c7","#fbbf24"],pimple:["#fce7f3","#f9a8d4"],brush:["#e0f2fe","#38bdf8"],candle:["#312e81","#7c3aed"],itch:["#dcfce7","#86efac"],wake:["#1e3a8a","#f59e0b"]};
 function bg(id){const c=BGS[id]||["#241447","#3b1470"],gr=ctx.createLinearGradient(0,0,0,SH);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);ctx.fillStyle=gr;ctx.fillRect(0,0,SW,SH);}
 function emoji(e,x,y,size){ctx.font=size+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,x,y);}
 function circle(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();}
@@ -340,6 +363,14 @@ function drawAmu(x,y,s,happy){ // program-drawn boss, corner-safe sizes chosen b
  ctx.strokeStyle="#33135e";ctx.lineWidth=3;ctx.beginPath();
  if(happy)ctx.arc(0,8,13,.15*Math.PI,.85*Math.PI);else ctx.arc(0,20,9,1.15*Math.PI,1.85*Math.PI);
  ctx.stroke();emoji("🎀",30,-42,30);ctx.restore();}
+function drawFace(cx,cy,r,mood){ /* big silly face for nose/slap/pimple/brush */
+ circle(cx,cy,r,"#ffedd5");
+ circle(cx-r*.38,cy-r*.18,r*.09,"#33135e");circle(cx+r*.38,cy-r*.18,r*.09,"#33135e");
+ circle(cx-r*.62,cy+r*.22,r*.16,"rgba(249,168,212,.65)");circle(cx+r*.62,cy+r*.22,r*.16,"rgba(249,168,212,.65)");
+ ctx.strokeStyle="#33135e";ctx.lineWidth=5;ctx.lineCap="round";
+ ctx.beginPath();ctx.arc(cx,cy+r*.28,r*.3,mood==="sad"?1.15*Math.PI:.15*Math.PI,mood==="sad"?1.85*Math.PI:.85*Math.PI);ctx.stroke();
+ emoji("🎀",cx+r*.72,cy-r*.82,r*.42);}
+function counter(txt,color){ctx.fillStyle=color||"#33135e";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText(txt,200,40);}
 function draw(g){
  bg(g.def.id);const id=g.def.id;
  if(id==="balloon")for(const b of g.items){if(b.pop){emoji("💥",b.x,b.y,40);continue;}
@@ -362,7 +393,9 @@ function draw(g){
    ctx.fillStyle="#14532d";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText("🐹 "+g.hit+" / "+g.need,200,40);}
  else if(id==="connect"){emoji("⭐",g.a.x,g.a.y,64);emoji("🌙",g.b.x,g.b.y,64);
    if(g.path.length>1){ctx.strokeStyle="#facc15";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(g.path[0].x,g.path[0].y);for(const p of g.path)ctx.lineTo(p.x,p.y);ctx.stroke();}}
- else if(id==="feed"){drawAmu(200,205,1.7,true);if(!g.fed)emoji("🍰",g.cake.x,g.cake.y,72);else emoji("😋",200,300,54);}
+ else if(id==="feed"){drawAmu(200,205,1.7,true);
+   for(const c of g.cakes)if(!c.got)emoji("🍰",c.x,c.y,72);
+   if(g.fed>0)emoji("😋",200,320,54);counter("🍰 "+g.fed+" / "+g.need,"#9d174d");}
  else if(id==="mosquito"){emoji("🦟",g.x,g.y,58);ctx.fillStyle="#365314";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText("✋ "+g.hit+" / "+g.need,200,40);}
  else if(id==="zipper"){ctx.fillStyle="#6366f1";ctx.fillRect(0,0,186,SH);ctx.fillRect(214,0,186,SH);
    ctx.fillStyle="#c7d2fe";for(let y=g.top;y<g.bottom;y+=22){ctx.fillRect(178,y,16,10);ctx.fillRect(206,y,16,10);}
@@ -375,10 +408,112 @@ function draw(g){
    ctx.fillStyle="#f97316";const lh=40+170*g.shake;ctx.fillRect(-52,130-lh,104,lh);
    emoji("🧋",0,-30,90);ctx.restore();
    ctx.fillStyle="#7c2d12";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText("搖晃 "+Math.min(100,Math.floor(g.shake*100))+"%",200,44);}
- if(g.hl){const pu=1+Math.sin(performance.now()/160)*.08;
-   ctx.beginPath();ctx.arc(g.hl.x,g.hl.y,g.hl.r*pu,0,7);
-   ctx.strokeStyle="#fde047";ctx.lineWidth=5;ctx.setLineDash([10,7]);ctx.stroke();ctx.setLineDash([]);}
- if(g.hand&&g.hand.fist)emoji(g.hand.tool,g.hand.x,g.hand.y-34,46);
+ else if(id==="nose"){drawFace(200,240,150,g.tears?"sad":"happy");
+   ctx.beginPath();ctx.ellipse(200,300,52,38,0,0,7);ctx.fillStyle="#fed7aa";ctx.fill();
+   circle(178,312,13,"#9a3412");circle(222,312,13,"#9a3412");
+   ctx.strokeStyle="#1f2937";ctx.lineWidth=5;ctx.lineCap="round";
+   for(const h of g.items){if(h.plucked)continue;
+     ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.quadraticCurveTo(h.x+10,h.y+h.len*.6,h.x-4,h.y+h.len);ctx.stroke();}
+   for(let i=0;i<g.tears;i++){emoji("💧",86,190+i*8,40);emoji("💧",314,190+i*8,40);}
+   counter("👃 剩 "+g.items.filter(h=>!h.plucked).length+" 根","#881337");}
+ else if(id==="drum"){const b=1+g.bounce*.12;
+   ctx.save();ctx.translate(g.cx,g.cy);ctx.scale(b,b);
+   ctx.fillStyle="#991b1b";ctx.fillRect(-118,20,236,120);
+   ctx.beginPath();ctx.ellipse(0,20,118,42,0,0,7);ctx.fillStyle="#fef3c7";ctx.fill();
+   ctx.lineWidth=8;ctx.strokeStyle="#f59e0b";ctx.stroke();
+   circle(0,20,34,"#dc2626");emoji("🥁",0,86,54);ctx.restore();
+   emoji("🪘",86,150-g.bounce*26,56);emoji("🪘",314,150-g.bounce*26,56);
+   counter("🥁 "+g.hits+" / "+g.need,"#fff");}
+ else if(id==="slap"){drawFace(200,255,145,g.hits?"sad":"happy");
+   circle(200+g.side*86,300,34+g.red*30,"rgba(239,68,68,"+(0.25+g.red*.6)+")");
+   if(g.flash>0){emoji("✋",200+g.side*150,250,84);emoji("💫",200+g.side*96,168,52);emoji("⭐",200-g.side*110,150,44);}
+   counter("✋ "+g.hits+" / "+g.need,"#92400e");}
+ else if(id==="pimple"){drawFace(200,255,150,"happy");
+   for(const q of g.items){if(q.popped){emoji("✨",q.x,q.y,44);continue;}
+     circle(q.x,q.y,q.r,"#f87171");circle(q.x,q.y-4,9,"#fef9c3");circle(q.x-7,q.y-9,5,"rgba(255,255,255,.8)");}
+   counter("✨ 剩 "+g.items.filter(q=>!q.popped).length+" 顆","#9d174d");}
+ else if(id==="brush"){drawFace(200,215,138,"happy");
+   ctx.fillStyle="#fff";ctx.strokeStyle="#94a3b8";ctx.lineWidth=4;
+   const tx=104,ty=300,tw=192,th=76;
+   ctx.beginPath();ctx.roundRect(tx,ty,tw,th,18);ctx.fill();ctx.stroke();
+   ctx.beginPath();for(let i=1;i<6;i++){ctx.moveTo(tx+i*tw/6,ty+4);ctx.lineTo(tx+i*tw/6,ty+th-4);}ctx.stroke();
+   const nb=Math.floor(g.foam*14);
+   for(let i=0;i<nb;i++)circle(tx+16+(i*53)%(tw-32),ty+12+(i*29)%(th-24),11+(i%3)*5,"rgba(186,230,253,.9)");
+   emoji("🪥",316,392,64);counter("🫧 "+g.strokes+" / "+g.need,"#075985");}
+ else if(id==="candle"){emoji("🎂",200,432,190);
+   for(const c of g.items){ctx.fillStyle="#f472b6";ctx.fillRect(c.x-11,c.y-58,22,72);
+     ctx.fillStyle="#fff";ctx.fillRect(c.x-11,c.y-58,22,10);
+     if(c.lit){emoji("🔥",c.x,c.y-84,44);circle(c.x,c.y-84,30,"rgba(253,224,71,.35)");}
+     else emoji("💨",c.x,c.y-84,36);}
+   counter("🕯️ 剩 "+g.items.filter(c=>c.lit).length+" 支","#fff");}
+ else if(id==="itch"){drawAmu(200,265,2.1,g.progress/g.need>.5);
+   const pu=1+Math.sin(performance.now()/150)*.15;
+   ctx.beginPath();ctx.arc(g.spot.x,g.spot.y,42*pu,0,7);
+   ctx.strokeStyle="#dc2626";ctx.lineWidth=5;ctx.setLineDash([9,7]);ctx.stroke();ctx.setLineDash([]);
+   emoji("🦟",g.spot.x,g.spot.y,40);
+   if(g.progress/g.need>.35)emoji("💖",110,120,48);
+   if(g.progress/g.need>.7)emoji("💖",300,110,56);
+   counter("抓癢 "+Math.min(100,Math.floor(g.progress/g.need*100))+"%","#14532d");}
+ else if(id==="wake"){const off=Math.sin(performance.now()/60)*10*g.progress;
+   ctx.fillStyle="#334155";ctx.fillRect(40,392,320,54);emoji("🛏️",200,430,90);
+   drawAmu(200+off,285-g.progress*36,1.9,g.progress>.45);
+   const nz=Math.max(0,3-Math.floor(g.progress*3));
+   for(let i=0;i<nz;i++)emoji("💤",292+i*30,150-i*34,40+i*10);
+   if(g.progress>.45)emoji("☀️",76,96,58);
+   counter("⏰ "+g.reversals+" / "+g.need,"#fff");}
+}
+/* v_e: win/fail演出 (~0.95s, on the result beat, never blocks rhythm) */
+let celeb=null;
+const CELEB_EMOJI={balloon:["🎊","🎈","✨"],fruit:["🍓","🍊","✨"],stars:["⭐","✨","🌟"],coins:["🪙","💰","✨"],gear:["🎆","⚙️","✨"],wipe:["✨","🍰","💖"],mole:["🌀","⭐","💫"],connect:["💖","⭐","🌙"],feed:["💖","🍰","😋"],mosquito:["💫","⭐","✨"],zipper:["✨","👕","💖"],shake:["🌈","🧋","💧"],nose:["💧","😭","✨"],drum:["🎵","🎶","🥁"],slap:["⭐","💫","✋"],pimple:["✨","⭐","💖"],brush:["✨","🫧","😁"],candle:["💖","💨","🎂"],itch:["💖","✨","🫠"],wake:["☀️","💤","⭐"]};
+const WIN_LINES={balloon:"彩帶噴發！氣球全爆，喵！",fruit:"水果盤上桌，請慢用，喵！",stars:"星星接滿，亮晶晶，喵！",coins:"存錢筒滿到爆金幣，喵！",gear:"齒輪轉出煙火啦，喵！",wipe:"擦到閃閃發光，蛋糕登場，喵！",mole:"地鼠暈倒轉圈圈，喵！",connect:"星星和月亮抱抱了，喵！",feed:"幸福冒愛心，好好吃，喵！",mosquito:"蚊子拍扁啦，喵！",zipper:"拉鍊拉好，衣服完整，喵！",shake:"飲料噴出彩虹噴泉，喵！",nose:"眼淚噴泉！鼻子通了，喵！",drum:"鼓點全中，音符跳舞，喵！",slap:"臉腫腫，星星轉轉，喵！",pimple:"痘痘噴星，皮膚亮亮，喵！",brush:"牙齒亮白閃光，喵！",candle:"蠟燭吹熄，煙圈愛心，喵！",itch:"舒服到融化了，喵！",wake:"阿姆彈起來啦，早安，喵！"};
+function drawCeleb(){
+ if(!celeb)return;const p=clamp(celeb.t/0.95,0,1),id=celeb.id;
+ ctx.save();
+ if(!celeb.won){ /* fail: full-screen explosion + soot-faced Amu */
+   ctx.fillStyle="rgba(30,10,10,"+(0.35*(1-p*.5))+")";ctx.fillRect(0,0,SW,SH);
+   const sc=0.6+p*1.5;
+   emoji("💥",200,250,190*sc);emoji("🔥",96,150,80*sc);emoji("🔥",308,360,90*sc);
+   emoji("🌫️",110,380,84);emoji("🌫️",300,140,76);
+   circle(200,430,44,"#6b7280");emoji("😵",200,430,64);
+   ctx.fillStyle="#fff";ctx.font="bold 25px sans-serif";ctx.textAlign="center";
+   ctx.fillText("灰頭土臉…喵",200,492);
+ }else{
+   const set=CELEB_EMOJI[id]||["✨","⭐","💖"];
+   for(let i=0;i<14;i++){const a=i/14*Math.PI*2+p*1.6,r=36+p*168;
+     emoji(set[i%set.length],200+Math.cos(a)*r,262+Math.sin(a)*r*.82,30+((i*7)%3)*9);}
+   const bob=Math.sin(p*Math.PI*3)*10;
+   if(id==="fruit"){ctx.beginPath();ctx.ellipse(200,348,128,34,0,0,7);ctx.fillStyle="#fff";ctx.fill();
+     ctx.lineWidth=5;ctx.strokeStyle="#f59e0b";ctx.stroke();
+     emoji("🍉",138,318+bob*.4,64);emoji("🍓",200,300+bob*.4,64);emoji("🍊",262,318+bob*.4,64);emoji("🍽️",200,392,54);}
+   else if(id==="mole"){for(let i=0;i<3;i++){emoji("🐹",110+i*90,330+bob*(i%2?1:-1),72);emoji("🌀",110+i*90,262,44);}emoji("😵",200,190,64);}
+   else if(id==="shake"){emoji("🧋",200,392,104);
+     for(let i=0;i<9;i++)emoji(["🌈","💧","🍓","🫧"][i%4],200+Math.sin(i*2.4)*88*p,392-p*(150+(i%3)*46),42);}
+   else if(id==="nose"){emoji("😭",200,300+bob,104);
+     for(let i=0;i<6;i++){emoji("💧",104-i*6*p,250+p*90+i*12,40);emoji("💧",296+i*6*p,250+p*90+i*12,40);}}
+   else if(id==="drum"){emoji("🥁",200,330+Math.abs(bob),118);
+     emoji("🎵",104,220-bob,58);emoji("🎶",300,200+bob,58);emoji("🎵",200,150-bob,50);}
+   else if(id==="slap"){drawFace(200,290,118,"sad");circle(286,330,52,"rgba(239,68,68,.75)");
+     emoji("⭐",104,176+bob,52);emoji("💫",306,160-bob,52);}
+   else if(id==="brush"){emoji("😁",200,300+bob,122);emoji("✨",104,200,58);emoji("✨",300,190,66);}
+   else if(id==="candle"){emoji("🎂",200,360,150);emoji("💖",200,238-bob,72);emoji("💨",140,262,48);emoji("💨",262,262,48);}
+   else if(id==="itch"){emoji("🫠",200,320+bob*.5,118);emoji("💖",110,210,58);emoji("💖",296,200,66);}
+   else if(id==="wake"){drawAmu(200,300-Math.abs(bob)*2.2,1.8,true);emoji("☀️",82,120,72);
+     emoji("💤",316,150,44);emoji("⭐",300,250,48);}
+   else if(id==="coins"){emoji("🐷",200,340+bob*.4,132);
+     for(let i=0;i<7;i++)emoji("🪙",200+Math.sin(i*2.1)*104*p,330-p*(120+(i%3)*44),46);}
+   else if(id==="connect"){emoji("⭐",152,290+bob,88);emoji("🌙",252,290-bob,88);emoji("💖",202,208-bob,66);}
+   else if(id==="feed"){drawAmu(200,300,1.7,true);emoji("😋",200,398,58);
+     emoji("💖",104,190-bob,54);emoji("💖",300,180+bob,62);}
+   else if(id==="mosquito"){ctx.beginPath();ctx.ellipse(200,350,86,26,0,0,7);ctx.fillStyle="#365314";ctx.fill();
+     emoji("🦟",200,338,64);emoji("💫",200,250-bob,62);}
+   else if(id==="zipper"){emoji("👕",200,310+bob*.4,138);emoji("✨",104,200,56);emoji("✨",300,200,56);}
+   else if(id==="gear"){emoji("⚙️",200,330,110);emoji("🎆",104,180,84);emoji("🎆",302,168,92);}
+   else if(id==="wipe"){emoji("🍰",200,320+bob*.4,140);emoji("✨",100,200,60);emoji("✨",304,196,68);}
+   else if(id==="stars"){emoji("🧺",200,382,104);emoji("⭐",200,262-bob,96);emoji("🌟",104,190,56);emoji("🌟",300,190,56);}
+   else if(id==="pimple"){drawFace(200,300,118,"happy");emoji("✨",104,190,58);emoji("✨",300,186,64);}
+   else{emoji("🎊",200,300+bob,110);} /* balloon */
+ }
+ ctx.restore();
 }
 function drawBeat(){ /* pulsing beat ring: act on the flash */
  if(!AC||!musicTimer)return;
@@ -394,9 +529,9 @@ function drawBeat(){ /* pulsing beat ring: act on the flash */
 /* ================= CORE LOOP ================= */
 const $=id=>document.getElementById(id);
 let phase="menu",round=1,score=0,lives=4,cur=null,phaseT=0,playT=0,limit=5,lastTs=0,queue=[],lastId=null;
-let handOn=false;function effLevel(){return speedLevel(round,handOn);}
+function effLevel(){return speedLevel(round);}
 let seenGames=new Set(),flow=null,demoDelay=0,demoDur=1,countShown=0,goT=0,countDelay=0;
-const LINES={start:["工坊開張！指令來了就快動手，喵！","反應要快喔，喵！"],win:["漂亮！過關，喵！","手速不錯，喵！","就是這樣，喵！"],fail:["哎呀，炸彈爆了，喵…","慢了一步，喵…","別慌，下一關，喵！"],speed:["加速啦！節拍跟上，喵！","越來越快囉，喵！"],over:["工坊打烊，下次再挑戰，喵！"]};
+const LINES={start:["工坊開張！指令來了就快動手，喵！","反應要快喔，喵！"],win:["漂亮！過關，喵！","手速不錯，喵！","就是這樣，喵！"],fail:["哎呀，炸彈爆了，灰頭土臉，喵…","慢了一步，臉都黑了，喵…","別慌，擦擦臉下一關，喵！"],speed:["加速啦！節拍跟上，喵！","越來越快囉，喵！"],over:["工坊打烊，下次再挑戰，喵！"]};
 function say(kind){const a=LINES[kind];$("bubble").textContent=a[Math.floor(Math.random()*a.length)];}
 function hud(){$("score").textContent=score;$("round").textContent=round;$("speed").textContent=effLevel();
  $("lives").textContent="💖".repeat(Math.max(0,lives))+"🖤".repeat(Math.max(0,4-lives));}
@@ -409,13 +544,13 @@ function nextDef(){if(!queue.length){queue=GAMES.slice();for(let i=queue.length-
 function startRun(){audioInit();score=0;lives=4;round=1;queue=[];seenGames=new Set();$("menu").style.display="none";hud();say("start");musicStart();nextRound(true);}
 function nextRound(first){
  const lv=effLevel();curBpm=bpmFor(lv);
- const def=nextDef();flow=flowTiming(lv,seenGames.has(def.id),handOn);limit=flow.limit;
+ const def=nextDef();flow=flowTiming(lv,seenGames.has(def.id));limit=flow.limit;celeb=null;
  if(!first&&round>1&&(round-1)%5===0){say("speed");sfx("speed");}
  cur=newGame(def,lv,(Date.now()%100000)+round*7919);
  /* demo first (full 4 beats first time, short 2 beats after), aligned to beat grid */
  phase="demo";demoDelay=beatInfo().delay;demoDur=flow.demo;phaseT=demoDelay+demoDur;playT=0;
  $("command").style.display="none";$("result").style.display="none";
- const dl=$("demoLabel");dl.textContent=def.cmd+(handOn?" 握拳✊跟著做":" 示範中…點一下跳過");dl.style.display="block";
+ const dl=$("demoLabel");dl.textContent=def.cmd+" 示範中…點一下跳過";dl.style.display="block";
  $("bubble").textContent=def.hint;sfx("cmd");hud();draw(cur);fuse(1);
 }
 function startCountdown(){
@@ -438,17 +573,17 @@ function drawDemo(t){
  ctx.save();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=4;ctx.setLineDash([2,12]);ctx.lineCap="round";
  ctx.beginPath();ctx.moveTo(K[0].x,K[0].y);for(const q of K)ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
  if(p.press){ctx.beginPath();ctx.arc(p.x,p.y,30,0,7);ctx.strokeStyle="#fde047";ctx.lineWidth=5;ctx.stroke();}
- emoji(handOn?(p.press?"✊":"🖐️"):"👆",p.x,p.y+26,p.press?52:60);ctx.restore();
+ emoji("👆",p.x,p.y+26,p.press?52:60);ctx.restore();
 }
 function fuse(frac){$("fuseBar").style.width=(frac*100)+"%";$("fuseFlame").style.left=(frac*100)+"%";
  $("fuseBar").style.background=frac<.3?"repeating-linear-gradient(45deg,#ef4444 0 8px,#b91c1c 8px 16px)":"";}
 function endRound(won){
- phase="result";phaseT=0.95;$("command").style.display="none";$("demoLabel").style.display="none";
+ phase="result";phaseT=0.95;celeb={won,id:cur.def.id,t:0};$("command").style.display="none";$("demoLabel").style.display="none";
  const r=$("result");
  const beatHit=won&&isBeatHit(beatInfo().offset);
- r.innerHTML=(won?"⭕":"💥")+(beatHit?'<div class="beat">🎵 節拍命中！+50</div>':"");
+ r.innerHTML=(won?'<div style="font-size:54px">⭕</div>':"💥")+(beatHit?'<div class="beat">🎵 節拍命中！+50</div>':"");
  r.style.display="flex";
- if(won){score+=100+Math.round(50*(1-playT/limit))+(beatHit?50:0);sfx("win");if(beatHit)sfx("beat");say("win");if(navigator.vibrate)navigator.vibrate(30);}
+ if(won){score+=100+Math.round(50*(1-playT/limit))+(beatHit?50:0);sfx("win");if(beatHit)sfx("beat");$("bubble").textContent=WIN_LINES[cur.def.id]||"漂亮！過關，喵！";if(navigator.vibrate)navigator.vibrate(30);}
  else{lives--;sfx("fail");say("fail");if(navigator.vibrate)navigator.vibrate([60,40,60]);}
  hud();
 }
@@ -486,7 +621,7 @@ function loop(ts){
     else if((cur.def.fail&&cur.def.fail(cur))||playT>=limit)endRound(false);
     draw(cur);drawBeat();
   }
-  else if(phase==="result"){phaseT-=dt;if(cur)draw(cur);
+  else if(phase==="result"){phaseT-=dt;if(celeb)celeb.t+=dt;if(cur){draw(cur);drawCeleb();}
     if(phaseT<=0){if(lives<=0)gameOver();else{round++;hud();nextRound(false);}}}
   else if(phase==="menu"){bg("stars");drawAmu(200,240,1.9,true);emoji("🎮",90,110,56);emoji("💣",315,115,52);emoji("⭐",320,400,48);emoji("🍰",80,405,52);}
  }catch(e){/* keep loop alive */}
@@ -494,7 +629,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 $("startBtn").onclick=startRun;
 
-/* pointer input (touch + mouse + hand cursor all funnel here) */
+/* pointer input (touch + mouse) */
 let pPrev=null,pPrevT=0;
 function feedPointer(type,x,y){
  if(phase!=="play"||!cur)return;
@@ -504,78 +639,11 @@ function feedPointer(type,x,y){
  if(cur.def.win(cur))endRound(true);
  else if(cur.def.fail&&cur.def.fail(cur))endRound(false);
 }
-function feedGesture(ev){
- if(phase==="demo"&&ev.type==="on"){startCountdown();return;}
- if(phase!=="play"||!cur)return;
- const a=handGesture(cur,ev);
- if(a&&a!=="grab"&&a!=="release")sfx("pop");
- if(cur.def.win(cur))endRound(true);
- /* hand mode: fail only on time, no bomb death */
-}
 function stagePos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*SW,y:(e.clientY-r.top)/r.height*SH};}
 cv.addEventListener("pointerdown",e=>{e.preventDefault();audioInit();if(phase==="demo"){startCountdown();return;}const p=stagePos(e);feedPointer("down",p.x,p.y);});
 cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch"){const p=stagePos(e);feedPointer("move",p.x,p.y);}});
 cv.addEventListener("pointerup",e=>{const p=stagePos(e);feedPointer("up",p.x,p.y);});
 cv.addEventListener("pointercancel",()=>feedPointer("up",0,0));
-/* ================= HAND MODE (optional, MediaPipe Hands) ================= */
-let handFist=false,handSmooth=null,handPrev=null,handPrevT=0,palmBase=null,handLostSince=0;
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
-let previewMode=0;const PREVIEW_NAMES=["👁透明","🦴骨架","🚫關閉"],PREVIEW_CLS=["","skeleton","off"];
-$("handToggle").onclick=e=>{e.stopPropagation();previewMode=(previewMode+1)%3;
- const box=$("handBox");box.className=PREVIEW_CLS[previewMode];
- $("handToggle").textContent=PREVIEW_NAMES[previewMode];};
-$("handBtn").onclick=async()=>{
- if(handOn)return;
- const box=$("handBox"),st=$("handStatus");box.style.display="block";st.textContent="載入辨識模型…";
- try{
-  await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js");
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:320,height:240}});
-  const video=$("handVideo");video.srcObject=stream;await video.play();
-  const hands=new Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
-  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.45});
-  const hc=$("handCanvas"),hx=hc.getContext("2d"),cur2=$("cursor"),wrap=$("stageWrap");
-  hands.onResults(res=>{
-    hx.clearRect(0,0,hc.width,hc.height);
-    const lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-    if(!lm){const nowL=performance.now();
-      if(!handLostSince)handLostSince=nowL;
-      if(nowL-handLostSince<800){st.textContent="✋ 手回畫面中央，喵";return;} /* grace: keep fist + last position */
-      st.textContent="沒看到手，把手放進畫面，喵";cur2.style.display="none";handSmooth=null;
-      if(handFist){handFist=false;feedGesture({type:"off",x:200,y:260,t:nowL});}return;}
-    handLostSince=0;
-    hx.fillStyle="#4ade80";for(const p of lm){hx.beginPath();hx.arc(p.x*hc.width,p.y*hc.height,2.4,0,7);hx.fill();}
-    const palm=lm[9]; /* middle knuckle = hand center, stable in fist */
-    const m=mapHand(palm.x,palm.y);
-    if(handSmooth==null)handSmooth=m;
-    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.65,y:handSmooth.y+(m.y-handSmooth.y)*.65};
-    const x=handSmooth.x,y=handSmooth.y,now=performance.now();
-    const dtS=handPrev?Math.max(.016,(now-handPrevT)/1000):.033;
-    const vx=handPrev?(x-handPrev.x)/dtS:0,vy=handPrev?(y-handPrev.y)/dtS:0;
-    handPrev={x,y};handPrevT=now;
-    /* thrust: palm grows as hand pushes toward camera */
-    const ps=palmScale(lm);
-    if(palmBase==null)palmBase=ps;
-    const thrust=ps>palmBase*1.10;
-    palmBase=palmBase+(ps-palmBase)*(thrust?.02:.08);
-    const fist=fistNext(handFist,fistScore(lm));
-    const r=wrap.getBoundingClientRect();
-    cur2.style.display="block";cur2.style.left=(x/SW*r.width)+"px";cur2.style.top=(y/SH*r.height)+"px";
-    cur2.className=fist?"fist":"";cur2.textContent=fist?"✊":"";
-    st.textContent=fist?"✊ 抓住啦！跟著節拍動作":"握拳✊自動抓取，不用對準";
-    if(fist&&!handFist)feedGesture({type:"on",x,y,vx,vy,thrust:false,t:now});
-    else if(fist&&handFist)feedGesture({type:"move",x,y,vx,vy,thrust,t:now});
-    else if(!fist&&handFist)feedGesture({type:"off",x,y,vx,vy,thrust:false,t:now});
-    handFist=fist;
-  });
-  handOn=true;st.textContent="握拳✊自動抓取，喵";
-  $("handBtn").textContent="📷 手部模式已開啟（握拳抓取）";
-  (async function pump(){while(handOn){try{await hands.send({image:video});}catch(e){}await new Promise(r=>setTimeout(r,33));}})();
- }catch(e){
-  st.textContent="相機或模型無法開啟，改用手指觸控玩就好，喵";
-  $("bubble").textContent="相機權限被拒或載入失敗，改用手指觸控一樣好玩，喵！";
-  setTimeout(()=>{box.style.display="none";},3500);
- }
-};
 </script>
 </body>
 </html>
