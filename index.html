@@ -36,10 +36,16 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
 #fuseBar{height:100%;width:100%;background:repeating-linear-gradient(45deg,#f59e0b 0 8px,#d97706 8px 16px);border-radius:99px}
 #fuseFlame{position:absolute;top:-9px;font-size:18px;transform:translateX(-50%)}
 #ver{text-align:center;color:#8b7bb8;font-size:12px}
-#handBox{position:absolute;right:8px;top:8px;width:92px;opacity:.92;z-index:7;display:none;background:rgba(0,0,0,.55);border-radius:10px;padding:4px}
+#handBox{position:absolute;right:8px;top:8px;width:92px;z-index:7;display:none;background:transparent;border-radius:10px;padding:4px;pointer-events:none}
+#handBox video{opacity:.38}
+#handBox canvas{opacity:.85}
+#handBox.skeleton video{opacity:0}
+#handBox.skeleton canvas{opacity:1}
+#handBox.off video,#handBox.off canvas{display:none}
+#handToggle{pointer-events:auto;position:absolute;right:0;top:-6px;background:rgba(45,27,87,.75);color:#fff;border:1px solid #7c3aed;border-radius:999px;font-size:11px;padding:2px 7px;cursor:pointer;z-index:8}
 #handBox video{width:100%;border-radius:7px;transform:scaleX(-1);display:block}
 #handBox canvas{position:absolute;left:4px;top:4px;width:calc(100% - 8px);transform:scaleX(-1);pointer-events:none}
-#handStatus{font-size:10px;color:#fff;text-align:center;padding:2px 0}
+#handStatus{font-size:10px;color:#fff;text-align:center;padding:2px 4px;background:rgba(0,0,0,.45);border-radius:7px;text-shadow:0 1px 2px #000}
 #cursor{position:absolute;width:26px;height:26px;border:3px solid #4ade80;border-radius:50%;z-index:8;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #cursor.pinch{background:rgba(74,222,128,.45);width:20px;height:20px}
 #cursor.fist{border:none;width:44px;height:44px;font-size:38px;line-height:44px;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -65,7 +71,7 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
     <div id="demoLabel"></div>
     <div id="result"></div>
     <div id="cursor"></div>
-    <div id="handBox"><video id="handVideo" playsinline muted></video><canvas id="handCanvas" width="104" height="78"></canvas><div id="handStatus">手部模式準備中…</div></div>
+    <div id="handBox"><video id="handVideo" playsinline muted></video><canvas id="handCanvas" width="104" height="78"></canvas><button id="handToggle" title="預覽：透明/骨架/關閉">👁透明</button><div id="handStatus">手部模式準備中…</div></div>
     <div id="menu">
       <div style="font-size:64px">🎮🐱💣</div>
       <h1>阿姆微遊戲工坊</h1>
@@ -73,11 +79,11 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
       <p id="bestLine"></p>
       <button class="bigbtn" id="startBtn">▶ 開始工坊</button>
       <button class="subbtn" id="handBtn">📷 相機手部模式（選配）</button>
-      <p style="font-size:12px">手部模式：握拳✊就自動抓到物件，不用對準游標！跟著節拍揮、戳、拉、搖就好。畫面只在本機處理，不上傳。</p>
+      <p style="font-size:12px">手部模式：握拳✊就自動抓到物件，不用對準游標！跟著節拍揮、戳、拉、搖就好。預覽半透明不擋畫面，點👁可切骨架/關閉。畫面只在本機處理，不上傳。</p>
     </div>
   </div>
   <div id="fuseWrap"><div id="fuseBomb">💣</div><div id="fuseTrack"><div id="fuseBar"></div><div id="fuseFlame">🔥</div></div></div>
-  <div id="ver">v20261219c · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
+  <div id="ver">v20261219d · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
 </div>
 <script>
 "use strict";
@@ -90,7 +96,7 @@ function segCircle(x1,y1,x2,y2,cx,cy,r){
   let t=L2?((cx-x1)*dx+(cy-y1)*dy)/L2:0; t=clamp(t,0,1);
   return dist(x1+t*dx,y1+t*dy,cx,cy)<=r;
 }
-function speedLevel(round){return Math.min(7,Math.floor((round-1)/5)+1);}
+function speedLevel(round,hand){return Math.min(7,Math.floor((round-1)/(hand?6:5))+1);} /* v_d: hand mode accelerates one step slower */
 function timeLimit(level){return Math.max(2.3,5-(level-1)*0.45);}
 function bpmFor(level){return Math.min(196,112+(level-1)*14);}
 function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -131,9 +137,9 @@ const GAMES=[
  pointer(g,t,x,y){if(t==="down"||t==="move"){const cw=SW/g.cols,ch=SH/g.rows;
    for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++){const cx=(i+.5)*cw,cy=(j+.5)*ch;if(dist(x,y,cx,cy)<52)g.cells[j*g.cols+i]=true;}}},
  win(g){return g.cells.filter(Boolean).length/g.cells.length>=g.need;}},
-{id:"mole",cmd:"敲地鼠！",hint:"敲 3 隻地鼠，別敲炸彈，喵！",
- setup(lv,r){return{holes:[0,1,2,3,4,5,6,7,8].map(i=>({x:80+(i%3)*120,y:150+Math.floor(i/3)*130})),active:-1,isBomb:false,t:0,hit:0,need:3,life:Math.max(.55,1.05-lv*.09),r};},
- update(g,dt){g.t-=dt;if(g.t<=0){g.active=Math.floor(g.r()*9);g.isBomb=g.r()<0.22;g.t=g.life;}},
+{id:"mole",cmd:"敲地鼠！",hint:"敲地鼠，別敲炸彈，喵！",
+ setup(lv,r){return{holes:[0,1,2,3,4,5,6,7,8].map(i=>({x:80+(i%3)*120,y:150+Math.floor(i/3)*130})),active:-1,isBomb:false,t:0,hit:0,need:lv>=5?3:2,life:Math.max(.7,1.25-lv*.09),r};},
+ update(g,dt){g.t-=dt;if(g.t<=0){g.active=Math.floor(g.r()*9);g.isBomb=g.r()<0.18;g.t=g.life;}},
  pointer(g,t,x,y){if(t==="down"&&g.active>=0){const h=g.holes[g.active];if(dist(x,y,h.x,h.y)<52){if(g.isBomb)g.bombed=true;else{g.hit++;g.active=-1;g.t=0.12;}}}},
  win(g){return g.hit>=g.need;},fail(g){return !!g.bombed;}},
 {id:"connect",cmd:"連起來！",hint:"從星星畫線連到月亮，喵！",
@@ -151,7 +157,7 @@ const GAMES=[
    else if(t==="up")g.drag=false;},
  win(g){return !!g.fed;}},
 {id:"mosquito",cmd:"拍蚊子！",hint:"拍中蚊子 3 次，喵！",
- setup(lv,r){return{x:200,y:260,vx:140+lv*45,vy:110+lv*35,hit:0,need:3,r};},
+ setup(lv,r){return{x:200,y:260,vx:110+lv*35,vy:90+lv*28,hit:0,need:3,r};},
  update(g,dt){g.x+=g.vx*dt;g.y+=g.vy*dt;if(g.x<40||g.x>360)g.vx*=-1;if(g.y<70||g.y>450)g.vy*=-1;g.x=clamp(g.x,35,365);g.y=clamp(g.y,65,455);},
  pointer(g,t,x,y){if(t==="down"&&dist(x,y,g.x,g.y)<48){g.hit++;g.x=60+g.r()*280;g.y=90+g.r()*330;}},
  win(g){return g.hit>=g.need;}},
@@ -175,15 +181,15 @@ function newGame(def,level,seed){const g=def.setup(level,mulberry(seed));g.def=d
    frame made the bottom of the stage need fingertip at the very frame edge,
    so the cursor lived in the upper half. Inset-calibrate: the middle
    region of the camera view maps to the full stage. */
-const HAND_IN={x0:.08,x1:.92,y0:.12,y1:.88};
+const HAND_IN={x0:.16,x1:.84,y0:.20,y1:.80}; /* v_d: tighter inset, small hand movement covers full stage; clamp accepts frame edges */
 function mapHand(tipX,tipY){
  const mx=1-tipX; /* front camera mirror */
  return{x:clamp((mx-HAND_IN.x0)/(HAND_IN.x1-HAND_IN.x0),0,1)*SW,
         y:clamp((tipY-HAND_IN.y0)/(HAND_IN.y1-HAND_IN.y0),0,1)*SH};}
 function pinchNext(prev,d){return prev?d<0.095:d<0.072;} /* hysteresis, looser than v_a 0.055 */
-function flowTiming(level,seen){const beat=60/bpmFor(level),demoBeats=seen?2:4;
+function flowTiming(level,seen,hand){const beat=60/bpmFor(level),demoBeats=seen?2:4;
  return{beat,demoBeats,demo:demoBeats*beat,count:3*beat,
-  limit:Math.max(4,Math.round(timeLimit(level)/beat))*beat};}
+  limit:(Math.max(4,Math.round(timeLimit(level)/beat))+(hand?2:0))*beat};} /* v_d: hand mode +2 beats camera-latency compensation */
 function isBeatHit(offsetSec){return offsetSec<=0.12;}
 function demoKeyframes(id,g){
  const K=[];const P=(x,y,press)=>K.push({x,y,press:!!press});
@@ -231,12 +237,12 @@ function fistScore(lm){ /* 0..1, fraction of 4 fingers curled */
  const F=[[8,6],[12,10],[16,14],[20,18]]; /* tip, pip */
  for(const[t,p]of F){
   const dt=dist(lm[t].x,lm[t].y,w.x,w.y),dp=dist(lm[p].x,lm[p].y,w.x,w.y);
-  if(dt<dp*1.12)curled++;} /* open finger: tip far beyond pip; fist: tip folds back */
+  if(dt<dp*1.25)curled++;} /* open finger: tip far beyond pip; fist: tip folds back */
  return curled/4;}
-function fistNext(prev,score){return prev?score>0.25:score>=0.75;} /* hysteresis */
+function fistNext(prev,score){return prev?score>0.1:score>=0.5;} /* v_d: half-fist (2/4 fingers) counts */ /* hysteresis */
 function palmScale(lm){return dist(lm[0].x,lm[0].y,lm[9].x,lm[9].y);} /* grows when hand pushes toward camera */
 const TOOLS={balloon:"📌",fruit:"🔪",stars:"🧺",coins:"🪙",gear:"✊",wipe:"🧽",mole:"🔨",connect:"🖍️",feed:"🍰",mosquito:"✋",zipper:"✊",shake:"🧋"};
-const GEST={swing:520,press:430,lift:55,cd:420}; /* px/s thresholds, forgiving; cd ms between auto-actions */
+const GEST={swing:380,press:300,lift:55,cd:300}; /* v_d: lower thresholds, shorter cooldown */ /* px/s thresholds, forgiving; cd ms between auto-actions */
 function handGesture(g,ev){ /* ev:{type:'on'|'off'|'move',x,y,vx,vy,thrust,t} mutates g, returns action name or null */
  const id=g.def.id;g.hand={x:ev.x,y:ev.y,fist:ev.type!=="off",tool:TOOLS[id]};
  const ready=!g.actT||ev.t-g.actT>=GEST.cd;
@@ -263,7 +269,7 @@ function handGesture(g,ev){ /* ev:{type:'on'|'off'|'move',x,y,vx,vy,thrust,t} mu
  else if(id==="coins"){if(!g.drag)g.drag=g.items.find(c=>!c.got)||null;
    if(g.drag){g.drag.x=ev.x;g.drag.y=ev.y;g.hl={x:ev.x,y:ev.y,r:44};
      if(ev.y<g.pig.y+120||dist(ev.x,ev.y,g.pig.x,g.pig.y)<g.pig.r+30){g.drag.got=true;g.drag=null;g.hl=null;return act("coin");}}}
- else if(id==="gear"){g.total+=moved/g.r;g.angle+=moved/g.r;g.hl={x:g.cx,y:g.cy,r:g.r+24};}
+ else if(id==="gear"){g.total+=moved/g.r*1.6;g.angle+=moved/g.r*1.6;g.hl={x:g.cx,y:g.cy,r:g.r+24};}
  else if(id==="wipe"){const cw=SW/g.cols,ch=SH/g.rows;
    for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++)
      if(dist(ev.x,ev.y,(i+.5)*cw,(j+.5)*ch)<72)g.cells[j*g.cols+i]=true;}
@@ -388,10 +394,11 @@ function drawBeat(){ /* pulsing beat ring: act on the flash */
 /* ================= CORE LOOP ================= */
 const $=id=>document.getElementById(id);
 let phase="menu",round=1,score=0,lives=4,cur=null,phaseT=0,playT=0,limit=5,lastTs=0,queue=[],lastId=null;
+let handOn=false;function effLevel(){return speedLevel(round,handOn);}
 let seenGames=new Set(),flow=null,demoDelay=0,demoDur=1,countShown=0,goT=0,countDelay=0;
 const LINES={start:["工坊開張！指令來了就快動手，喵！","反應要快喔，喵！"],win:["漂亮！過關，喵！","手速不錯，喵！","就是這樣，喵！"],fail:["哎呀，炸彈爆了，喵…","慢了一步，喵…","別慌，下一關，喵！"],speed:["加速啦！節拍跟上，喵！","越來越快囉，喵！"],over:["工坊打烊，下次再挑戰，喵！"]};
 function say(kind){const a=LINES[kind];$("bubble").textContent=a[Math.floor(Math.random()*a.length)];}
-function hud(){$("score").textContent=score;$("round").textContent=round;$("speed").textContent=speedLevel(round);
+function hud(){$("score").textContent=score;$("round").textContent=round;$("speed").textContent=effLevel();
  $("lives").textContent="💖".repeat(Math.max(0,lives))+"🖤".repeat(Math.max(0,4-lives));}
 function best(){try{return JSON.parse(localStorage.getItem("amuMicroBest")||"null");}catch(e){return null;}}
 function showBest(){const b=best();$("bestLine").textContent=b?("🏆 最佳紀錄："+b.score+" 分 · 第 "+b.round+" 關"):"";}
@@ -401,8 +408,8 @@ function nextDef(){if(!queue.length){queue=GAMES.slice();for(let i=queue.length-
  const d=queue.shift();lastId=d.id;return d;}
 function startRun(){audioInit();score=0;lives=4;round=1;queue=[];seenGames=new Set();$("menu").style.display="none";hud();say("start");musicStart();nextRound(true);}
 function nextRound(first){
- const lv=speedLevel(round);curBpm=bpmFor(lv);
- const def=nextDef();flow=flowTiming(lv,seenGames.has(def.id));limit=flow.limit;
+ const lv=effLevel();curBpm=bpmFor(lv);
+ const def=nextDef();flow=flowTiming(lv,seenGames.has(def.id),handOn);limit=flow.limit;
  if(!first&&round>1&&(round-1)%5===0){say("speed");sfx("speed");}
  cur=newGame(def,lv,(Date.now()%100000)+round*7919);
  /* demo first (full 4 beats first time, short 2 beats after), aligned to beat grid */
@@ -418,7 +425,7 @@ function startCountdown(){
  countDelay=beatInfo().delay;phaseT=countDelay+flow.count;
 }
 function beginPlay(){
- const lv=speedLevel(round);
+ const lv=effLevel();
  cur=newGame(cur.def,lv,(Date.now()%100000)+round*104729); /* fresh state after demo */
  seenGames.add(cur.def.id);
  phase="play";playT=0;goT=0.38;
@@ -451,7 +458,7 @@ function gameOver(){
  showBest();say("over");
  const m=$("menu");m.style.display="flex";
  m.querySelector("h1").textContent="工坊結算";
- m.querySelector("p").innerHTML="🏆 得分 <b>"+score+"</b> 分<br>撐到第 <b>"+round+"</b> 關 · 速度等級 ⚡"+speedLevel(round)+"<br>再來一局，挑戰更快節拍，喵！";
+ m.querySelector("p").innerHTML="🏆 得分 <b>"+score+"</b> 分<br>撐到第 <b>"+round+"</b> 關 · 速度等級 ⚡"+effLevel()+"<br>再來一局，挑戰更快節拍，喵！";
  $("startBtn").textContent="▶ 再來一局";
 }
 function loop(ts){
@@ -511,8 +518,12 @@ cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch"){con
 cv.addEventListener("pointerup",e=>{const p=stagePos(e);feedPointer("up",p.x,p.y);});
 cv.addEventListener("pointercancel",()=>feedPointer("up",0,0));
 /* ================= HAND MODE (optional, MediaPipe Hands) ================= */
-let handOn=false,handFist=false,handSmooth=null,handPrev=null,handPrevT=0,palmBase=null;
+let handFist=false,handSmooth=null,handPrev=null,handPrevT=0,palmBase=null,handLostSince=0;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+let previewMode=0;const PREVIEW_NAMES=["👁透明","🦴骨架","🚫關閉"],PREVIEW_CLS=["","skeleton","off"];
+$("handToggle").onclick=e=>{e.stopPropagation();previewMode=(previewMode+1)%3;
+ const box=$("handBox");box.className=PREVIEW_CLS[previewMode];
+ $("handToggle").textContent=PREVIEW_NAMES[previewMode];};
 $("handBtn").onclick=async()=>{
  if(handOn)return;
  const box=$("handBox"),st=$("handStatus");box.style.display="block";st.textContent="載入辨識模型…";
@@ -521,18 +532,22 @@ $("handBtn").onclick=async()=>{
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:320,height:240}});
   const video=$("handVideo");video.srcObject=stream;await video.play();
   const hands=new Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
-  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
+  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.45});
   const hc=$("handCanvas"),hx=hc.getContext("2d"),cur2=$("cursor"),wrap=$("stageWrap");
   hands.onResults(res=>{
     hx.clearRect(0,0,hc.width,hc.height);
     const lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-    if(!lm){st.textContent="沒看到手，把手放進畫面，喵";cur2.style.display="none";handSmooth=null;
-      if(handFist){handFist=false;feedGesture({type:"off",x:200,y:260,t:performance.now()});}return;}
+    if(!lm){const nowL=performance.now();
+      if(!handLostSince)handLostSince=nowL;
+      if(nowL-handLostSince<800){st.textContent="✋ 手回畫面中央，喵";return;} /* grace: keep fist + last position */
+      st.textContent="沒看到手，把手放進畫面，喵";cur2.style.display="none";handSmooth=null;
+      if(handFist){handFist=false;feedGesture({type:"off",x:200,y:260,t:nowL});}return;}
+    handLostSince=0;
     hx.fillStyle="#4ade80";for(const p of lm){hx.beginPath();hx.arc(p.x*hc.width,p.y*hc.height,2.4,0,7);hx.fill();}
     const palm=lm[9]; /* middle knuckle = hand center, stable in fist */
     const m=mapHand(palm.x,palm.y);
     if(handSmooth==null)handSmooth=m;
-    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.55,y:handSmooth.y+(m.y-handSmooth.y)*.55};
+    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.65,y:handSmooth.y+(m.y-handSmooth.y)*.65};
     const x=handSmooth.x,y=handSmooth.y,now=performance.now();
     const dtS=handPrev?Math.max(.016,(now-handPrevT)/1000):.033;
     const vx=handPrev?(x-handPrev.x)/dtS:0,vy=handPrev?(y-handPrev.y)/dtS:0;
@@ -540,7 +555,7 @@ $("handBtn").onclick=async()=>{
     /* thrust: palm grows as hand pushes toward camera */
     const ps=palmScale(lm);
     if(palmBase==null)palmBase=ps;
-    const thrust=ps>palmBase*1.16;
+    const thrust=ps>palmBase*1.10;
     palmBase=palmBase+(ps-palmBase)*(thrust?.02:.08);
     const fist=fistNext(handFist,fistScore(lm));
     const r=wrap.getBoundingClientRect();
