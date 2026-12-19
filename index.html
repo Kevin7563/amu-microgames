@@ -40,7 +40,11 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
 #handBox video{width:100%;border-radius:7px;transform:scaleX(-1);display:block}
 #handBox canvas{position:absolute;left:4px;top:4px;width:calc(100% - 8px);transform:scaleX(-1);pointer-events:none}
 #handStatus{font-size:10px;color:#fff;text-align:center;padding:2px 0}
-#cursor{position:absolute;width:22px;height:22px;border:3px solid #4ade80;border-radius:50%;z-index:8;display:none;pointer-events:none;transform:translate(-50%,-50%)}
+#cursor{position:absolute;width:26px;height:26px;border:3px solid #4ade80;border-radius:50%;z-index:8;display:none;pointer-events:none;transform:translate(-50%,-50%)}
+#cursor.pinch{background:rgba(74,222,128,.45);width:20px;height:20px}
+#demoLabel{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;display:none;background:rgba(49,19,94,.85);border:2px solid #f59e0b;color:#fff;border-radius:999px;padding:5px 16px;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
+#result{flex-direction:column}
+#result .beat{font-size:26px;font-weight:900;color:#fde047;text-shadow:0 2px 0 #b45309,0 4px 14px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -57,21 +61,22 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
   <div id="stageWrap">
     <canvas id="stage" width="400" height="520"></canvas>
     <div id="command"><span></span></div>
+    <div id="demoLabel"></div>
     <div id="result"></div>
     <div id="cursor"></div>
     <div id="handBox"><video id="handVideo" playsinline muted></video><canvas id="handCanvas" width="104" height="78"></canvas><div id="handStatus">手部模式準備中…</div></div>
     <div id="menu">
       <div style="font-size:64px">🎮🐱💣</div>
       <h1>阿姆微遊戲工坊</h1>
-      <p>指令一跳出來，5 秒內完成它！<br>戳、切、拖、轉、擦、畫，連續過關會越來越快，<br>炸彈引線燒完就扣一條命，共 4 條命，喵！</p>
+      <p>每關先看示範、跟著節拍倒數 3・2・1，<br>在節拍內完成指令！戳、切、拖、轉、擦、畫，<br>連續過關節拍越來越快，<br>炸彈引線燒完就扣一條命，共 4 條命，喵！</p>
       <p id="bestLine"></p>
       <button class="bigbtn" id="startBtn">▶ 開始工坊</button>
       <button class="subbtn" id="handBtn">📷 相機手部模式（選配）</button>
-      <p style="font-size:12px">手部模式：食指當游標、拇指食指捏合＝按下。畫面只在本機處理，不上傳。</p>
+      <p style="font-size:12px">手部模式：手放相機畫面中央，食指對準綠圈游標、拇指食指捏合＝按下。畫面只在本機處理，不上傳。</p>
     </div>
   </div>
   <div id="fuseWrap"><div id="fuseBomb">💣</div><div id="fuseTrack"><div id="fuseBar"></div><div id="fuseFlame">🔥</div></div></div>
-  <div id="ver">v20261219a · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
+  <div id="ver">v20261219b · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
 </div>
 <script>
 "use strict";
@@ -109,8 +114,8 @@ const GAMES=[
 {id:"coins",cmd:"存錢！",hint:"把金幣拖進存錢筒，喵！",
  setup(lv,r){const n=Math.min(4,2+Math.ceil(lv/2)),items=[];for(let i=0;i<n;i++)items.push({x:60+r()*280,y:330+r()*130,r:26,got:false});return{items,pig:{x:200,y:120,r:58},drag:null};},
  pointer(g,t,x,y){
-   if(t==="down"){g.drag=null;let bd=1e9;for(const c of g.items){const d=dist(x,y,c.x,c.y);if(!c.got&&d<=c.r+14&&d<bd){bd=d;g.drag=c;}}}
-   else if(t==="move"&&g.drag){g.drag.x=x;g.drag.y=y;if(dist(x,y,g.pig.x,g.pig.y)<g.pig.r){g.drag.got=true;g.drag=null;}}
+   if(t==="down"){g.drag=null;let bd=1e9;for(const c of g.items){const d=dist(x,y,c.x,c.y);if(!c.got&&d<=c.r+26&&d<bd){bd=d;g.drag=c;}}}
+   else if(t==="move"&&g.drag){g.drag.x=x;g.drag.y=y;if(dist(x,y,g.pig.x,g.pig.y)<g.pig.r+20){g.drag.got=true;g.drag=null;}}
    else if(t==="up")g.drag=null;},
  win(g){return g.items.every(c=>c.got);}},
 {id:"gear",cmd:"轉起來！",hint:"繞圈滑動轉齒輪，喵！",
@@ -133,15 +138,15 @@ const GAMES=[
 {id:"connect",cmd:"連起來！",hint:"從星星畫線連到月亮，喵！",
  setup(lv,r){const a={x:60+r()*70,y:90+r()*110},b={x:270+r()*70,y:330+r()*110};return{a,b,path:[],drawing:false};},
  pointer(g,t,x,y){
-   if(t==="down"&&dist(x,y,g.a.x,g.a.y)<46){g.drawing=true;g.path=[{x:g.a.x,y:g.a.y}];}
-   else if(t==="move"&&g.drawing){g.path.push({x,y});if(dist(x,y,g.b.x,g.b.y)<42)g.done=true;}
+   if(t==="down"&&dist(x,y,g.a.x,g.a.y)<60){g.drawing=true;g.path=[{x:g.a.x,y:g.a.y}];}
+   else if(t==="move"&&g.drawing){g.path.push({x,y});if(dist(x,y,g.b.x,g.b.y)<56)g.done=true;}
    else if(t==="up"&&!g.done){g.drawing=false;g.path=[];}},
  win(g){return !!g.done;}},
 {id:"feed",cmd:"餵我！",hint:"把蛋糕拖到阿姆嘴邊，喵！",
  setup(lv,r){return{cake:{x:70+r()*260,y:400+r()*60,r:34},mouth:{x:200,y:215,r:52},drag:false};},
  pointer(g,t,x,y){
-   if(t==="down"&&dist(x,y,g.cake.x,g.cake.y)<g.cake.r+16)g.drag=true;
-   else if(t==="move"&&g.drag){g.cake.x=x;g.cake.y=y;if(dist(x,y,g.mouth.x,g.mouth.y)<g.mouth.r)g.fed=true;}
+   if(t==="down"&&dist(x,y,g.cake.x,g.cake.y)<g.cake.r+30)g.drag=true;
+   else if(t==="move"&&g.drag){g.cake.x=x;g.cake.y=y;if(dist(x,y,g.mouth.x,g.mouth.y)<g.mouth.r+18)g.fed=true;}
    else if(t==="up")g.drag=false;},
  win(g){return !!g.fed;}},
 {id:"mosquito",cmd:"拍蚊子！",hint:"拍中蚊子 3 次，喵！",
@@ -152,7 +157,7 @@ const GAMES=[
 {id:"zipper",cmd:"拉上去！",hint:"把拉鍊往上拉到底，喵！",
  setup(lv){return{x:200,top:80,bottom:450,y:450,drag:false,need:0.92};},
  pointer(g,t,x,y){
-   if(t==="down"&&dist(x,y,g.x,g.y)<56)g.drag=true;
+   if(t==="down"&&dist(x,y,g.x,g.y)<74)g.drag=true;
    else if(t==="move"&&g.drag)g.y=clamp(y,g.top,g.bottom);
    else if(t==="up")g.drag=false;},
  win(g){return (g.bottom-g.y)/(g.bottom-g.top)>=g.need;}},
@@ -165,6 +170,55 @@ const GAMES=[
  win(g){return g.energy>=g.need;}}
 ];
 function newGame(def,level,seed){const g=def.setup(level,mulberry(seed));g.def=def;g.level=level;return g;}
+/* hand mapping: camera is 4:3 landscape, stage is portrait. Mapping the full
+   frame made the bottom of the stage need fingertip at the very frame edge,
+   so the cursor lived in the upper half. Inset-calibrate: the middle
+   region of the camera view maps to the full stage. */
+const HAND_IN={x0:.08,x1:.92,y0:.12,y1:.88};
+function mapHand(tipX,tipY){
+ const mx=1-tipX; /* front camera mirror */
+ return{x:clamp((mx-HAND_IN.x0)/(HAND_IN.x1-HAND_IN.x0),0,1)*SW,
+        y:clamp((tipY-HAND_IN.y0)/(HAND_IN.y1-HAND_IN.y0),0,1)*SH};}
+function pinchNext(prev,d){return prev?d<0.095:d<0.072;} /* hysteresis, looser than v_a 0.055 */
+function flowTiming(level,seen){const beat=60/bpmFor(level),demoBeats=seen?2:4;
+ return{beat,demoBeats,demo:demoBeats*beat,count:3*beat,
+  limit:Math.max(4,Math.round(timeLimit(level)/beat))*beat};}
+function isBeatHit(offsetSec){return offsetSec<=0.12;}
+function demoKeyframes(id,g){
+ const K=[];const P=(x,y,press)=>K.push({x,y,press:!!press});
+ if(id==="balloon")for(const b of g.items.slice(0,3)){P(b.x,b.y+86);P(b.x,b.y,1);}
+ else if(id==="fruit")for(const f of g.items.slice(0,3)){P(46,f.y);P(354,f.y);}
+ else if(id==="stars"){P(90,470,1);P(310,470,1);P(120,470,1);P(280,470,1);}
+ else if(id==="coins")for(const c of g.items.slice(0,2)){P(c.x,c.y,1);P(g.pig.x,g.pig.y,1);}
+ else if(id==="gear")for(let i=0;i<=14;i++){const a=-Math.PI/2+i/14*Math.PI*2;P(g.cx+Math.cos(a)*g.r,g.cy+Math.sin(a)*g.r,1);}
+ else if(id==="wipe"){P(60,120,1);P(340,120,1);P(60,260,1);P(340,260,1);P(60,400,1);P(340,400,1);}
+ else if(id==="mole")for(const i of[4,0,8,2]){P(g.holes[i].x,g.holes[i].y+70);P(g.holes[i].x,g.holes[i].y-8,1);}
+ else if(id==="connect"){P(g.a.x,g.a.y,1);P(200,260,1);P(g.b.x,g.b.y,1);}
+ else if(id==="feed"){P(g.cake.x,g.cake.y,1);P(g.mouth.x,g.mouth.y,1);}
+ else if(id==="mosquito")for(const q of[[120,160],[300,220],[170,360],[290,140]]){P(q[0],q[1]+64);P(q[0],q[1],1);}
+ else if(id==="zipper"){P(g.x,g.bottom,1);P(g.x,g.top+16,1);}
+ else if(id==="shake")for(let i=0;i<6;i++)P(i%2?292:108,300,1);
+ else P(200,260,1);
+ return K;}
+function demoPoint(id,g,t){
+ const K=demoKeyframes(id,g);if(K.length<2)return{x:K[0].x,y:K[0].y,press:K[0].press};
+ const seg=clamp(t,0,1)*(K.length-1),i=Math.min(K.length-2,Math.floor(seg)),f=seg-i;
+ const e=f*f*(3-2*f),a=K[i],b=K[i+1];
+ return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,press:b.press&&f>0.55};}
+function demoApply(id,g,p,t){
+ if(id==="stars")g.basketX=clamp(p.x,45,355);
+ else if(id==="coins"&&g.items[0]){const c=g.items[Math.min(g.items.length-1,Math.floor(t*2))];if(c&&!c.got){c.x=p.x;c.y=p.y;if(dist(p.x,p.y,g.pig.x,g.pig.y)<g.pig.r)c.got=true;}}
+ else if(id==="gear")g.angle=t*Math.PI*3;
+ else if(id==="wipe"){const cw=SW/g.cols,ch=SH/g.rows;for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++)if(dist(p.x,p.y,(i+.5)*cw,(j+.5)*ch)<52)g.cells[j*g.cols+i]=true;}
+ else if(id==="mole"){g.active=[4,0,8,2][Math.min(3,Math.floor(t*4))];g.isBomb=false;}
+ else if(id==="connect")g.path=[{x:g.a.x,y:g.a.y},{x:p.x,y:p.y}];
+ else if(id==="feed"){g.cake.x=p.x;g.cake.y=p.y;}
+ else if(id==="mosquito"){g.x=200+Math.sin(t*9)*130;g.y=250+Math.cos(t*7)*130;}
+ else if(id==="zipper")g.y=clamp(p.y,g.top,g.bottom);
+ else if(id==="shake")g.shake=clamp(t,0,1);
+ else if(id==="balloon"&&p.press)for(const b of g.items)if(dist(p.x,p.y,b.x,b.y)<=b.r+8)b.pop=true;
+ else if(id==="fruit")for(const f of g.items)if(dist(p.x,p.y,f.x,f.y)<=f.r)f.cut=true;
+}
 /* ================= LOGIC END ================= */
 
 /* ================= AUDIO ================= */
@@ -187,7 +241,16 @@ function sfx(name){if(!AC||muted)return;const t=AC.currentTime;
  else if(name==="win"){[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.09,.18,"triangle",.2));}
  else if(name==="fail"){tone(220,t,.4,"sawtooth",.14,70);noiseHit(t,.35,.25,300);}
  else if(name==="speed"){[440,554,659,880,1108].forEach((f,i)=>tone(f,t+i*.07,.15,"square",.12));}
- else if(name==="pop"){tone(700,t,.08,"sine",.18,1400);}}
+ else if(name==="pop"){tone(700,t,.08,"sine",.18,1400);}
+ else if(name==="count"){tone(659,t,.1,"square",.14);}
+ else if(name==="go"){tone(1046,t,.22,"square",.16);tone(1568,t+.02,.2,"triangle",.12);}
+ else if(name==="beat"){tone(1568,t,.14,"triangle",.18);tone(2093,t+.07,.16,"triangle",.14);}}
+function beatInfo(){ /* seconds to next beat + distance to nearest beat, on the music grid */
+ if(!AC||!musicTimer)return{delay:0,offset:9};
+ const B=60/curBpm,spb=B/2;
+ const nextBeat=(beatIdx%2===0)?nextNoteT:nextNoteT+spb;
+ let d=(nextBeat-AC.currentTime)%B;if(d<0)d+=B;
+ return{delay:d<0.03?0:d,offset:Math.min(d,B-d)};}
 document.getElementById("muteBtn").onclick=e=>{muted=!muted;e.target.textContent=muted?"🔇":"🔊";};
 
 /* ================= RENDER ================= */
@@ -247,6 +310,7 @@ function draw(g){
 /* ================= CORE LOOP ================= */
 const $=id=>document.getElementById(id);
 let phase="menu",round=1,score=0,lives=4,cur=null,phaseT=0,playT=0,limit=5,lastTs=0,queue=[],lastId=null;
+let seenGames=new Set(),flow=null,demoDelay=0,demoDur=1,countShown=0,goT=0,countDelay=0;
 const LINES={start:["工坊開張！指令來了就快動手，喵！","反應要快喔，喵！"],win:["漂亮！過關，喵！","手速不錯，喵！","就是這樣，喵！"],fail:["哎呀，炸彈爆了，喵…","慢了一步，喵…","別慌，下一關，喵！"],speed:["加速啦！節拍跟上，喵！","越來越快囉，喵！"],over:["工坊打烊，下次再挑戰，喵！"]};
 function say(kind){const a=LINES[kind];$("bubble").textContent=a[Math.floor(Math.random()*a.length)];}
 function hud(){$("score").textContent=score;$("round").textContent=round;$("speed").textContent=speedLevel(round);
@@ -257,21 +321,49 @@ showBest();hud();
 function nextDef(){if(!queue.length){queue=GAMES.slice();for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}
   if(queue[0].id===lastId&&queue.length>1)[queue[0],queue[1]]=[queue[1],queue[0]];}
  const d=queue.shift();lastId=d.id;return d;}
-function startRun(){audioInit();score=0;lives=4;round=1;queue=[];$("menu").style.display="none";hud();say("start");musicStart();nextRound(true);}
+function startRun(){audioInit();score=0;lives=4;round=1;queue=[];seenGames=new Set();$("menu").style.display="none";hud();say("start");musicStart();nextRound(true);}
 function nextRound(first){
- const lv=speedLevel(round);curBpm=bpmFor(lv);limit=timeLimit(lv);
+ const lv=speedLevel(round);curBpm=bpmFor(lv);
+ const def=nextDef();flow=flowTiming(lv,seenGames.has(def.id));limit=flow.limit;
  if(!first&&round>1&&(round-1)%5===0){say("speed");sfx("speed");}
- const def=nextDef();cur=newGame(def,lv,(Date.now()%100000)+round*7919);
- phase="command";phaseT=0.85;playT=0;
- const c=$("command");c.querySelector("span").textContent=def.cmd;c.style.display="flex";
- $("result").style.display="none";$("bubble").textContent=def.hint;sfx("cmd");hud();draw(cur);fuse(1);
+ cur=newGame(def,lv,(Date.now()%100000)+round*7919);
+ /* demo first (full 4 beats first time, short 2 beats after), aligned to beat grid */
+ phase="demo";demoDelay=beatInfo().delay;demoDur=flow.demo;phaseT=demoDelay+demoDur;playT=0;
+ $("command").style.display="none";$("result").style.display="none";
+ const dl=$("demoLabel");dl.textContent=def.cmd+" 示範中…點一下跳過";dl.style.display="block";
+ $("bubble").textContent=def.hint;sfx("cmd");hud();draw(cur);fuse(1);
+}
+function startCountdown(){
+ $("demoLabel").style.display="none";
+ phase="count";countShown=0;
+ /* align 3 to next beat; each number lasts exactly one beat */
+ countDelay=beatInfo().delay;phaseT=countDelay+flow.count;
+}
+function beginPlay(){
+ const lv=speedLevel(round);
+ cur=newGame(cur.def,lv,(Date.now()%100000)+round*104729); /* fresh state after demo */
+ seenGames.add(cur.def.id);
+ phase="play";playT=0;goT=0.38;
+ const c=$("command");c.querySelector("span").textContent="開始！";c.style.display="flex";
+ sfx("go");draw(cur);fuse(1);
+}
+function drawDemo(t){
+ const p=demoPoint(cur.def.id,cur,t);demoApply(cur.def.id,cur,p,t);draw(cur);
+ const K=demoKeyframes(cur.def.id,cur);
+ ctx.save();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=4;ctx.setLineDash([2,12]);ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(K[0].x,K[0].y);for(const q of K)ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
+ if(p.press){ctx.beginPath();ctx.arc(p.x,p.y,30,0,7);ctx.strokeStyle="#fde047";ctx.lineWidth=5;ctx.stroke();}
+ emoji("👆",p.x,p.y+26,p.press?52:60);ctx.restore();
 }
 function fuse(frac){$("fuseBar").style.width=(frac*100)+"%";$("fuseFlame").style.left=(frac*100)+"%";
  $("fuseBar").style.background=frac<.3?"repeating-linear-gradient(45deg,#ef4444 0 8px,#b91c1c 8px 16px)":"";}
 function endRound(won){
- phase="result";phaseT=0.95;
- const r=$("result");r.textContent=won?"⭕":"💥";r.style.display="flex";
- if(won){score+=100+Math.round(50*(1-playT/limit));sfx("win");say("win");if(navigator.vibrate)navigator.vibrate(30);}
+ phase="result";phaseT=0.95;$("command").style.display="none";$("demoLabel").style.display="none";
+ const r=$("result");
+ const beatHit=won&&isBeatHit(beatInfo().offset);
+ r.innerHTML=(won?"⭕":"💥")+(beatHit?'<div class="beat">🎵 節拍命中！+50</div>':"");
+ r.style.display="flex";
+ if(won){score+=100+Math.round(50*(1-playT/limit))+(beatHit?50:0);sfx("win");if(beatHit)sfx("beat");say("win");if(navigator.vibrate)navigator.vibrate(30);}
  else{lives--;sfx("fail");say("fail");if(navigator.vibrate)navigator.vibrate([60,40,60]);}
  hud();
 }
@@ -288,9 +380,22 @@ function loop(ts){
  requestAnimationFrame(loop);
  try{
   const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
-  if(phase==="command"){phaseT-=dt;if(phaseT<=0){$("command").style.display="none";phase="play";playT=0;}}
+  if(phase==="demo"&&cur){phaseT-=dt;
+    const t=clamp((demoDelay+demoDur-phaseT-demoDelay)/demoDur,0,1);
+    if(phaseT<=demoDelay+demoDur)drawDemo(t);else draw(cur);
+    if(phaseT<=0)startCountdown();}
+  else if(phase==="count"&&cur){phaseT-=dt;draw(cur);
+    const remain=(phaseT-countDelay)/flow.beat; /* 3..0 in beats, aligned to grid */
+    const num=remain>2?3:remain>1?2:remain>0?1:0;
+    if(num>0&&num!==countShown){countShown=num;
+      const c=$("command"),sp=c.querySelector("span");
+      sp.textContent=num;c.style.display="flex";
+      sp.style.animation="none";void sp.offsetWidth;sp.style.animation="";
+      sfx("count");if(navigator.vibrate)navigator.vibrate(15);}
+    if(phaseT<=0)beginPlay();}
   else if(phase==="play"&&cur){
-    playT+=dt;if(cur.def.update)cur.def.update(cur,dt);
+    playT+=dt;if(goT>0){goT-=dt;if(goT<=0)$("command").style.display="none";}
+    if(cur.def.update)cur.def.update(cur,dt);
     fuse(Math.max(0,1-playT/limit));
     if(cur.def.win(cur))endRound(true);
     else if((cur.def.fail&&cur.def.fail(cur))||playT>=limit)endRound(false);
@@ -315,12 +420,12 @@ function feedPointer(type,x,y){
  else if(cur.def.fail&&cur.def.fail(cur))endRound(false);
 }
 function stagePos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*SW,y:(e.clientY-r.top)/r.height*SH};}
-cv.addEventListener("pointerdown",e=>{e.preventDefault();audioInit();const p=stagePos(e);feedPointer("down",p.x,p.y);});
+cv.addEventListener("pointerdown",e=>{e.preventDefault();audioInit();if(phase==="demo"){startCountdown();return;}const p=stagePos(e);feedPointer("down",p.x,p.y);});
 cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch"){const p=stagePos(e);feedPointer("move",p.x,p.y);}});
 cv.addEventListener("pointerup",e=>{const p=stagePos(e);feedPointer("up",p.x,p.y);});
 cv.addEventListener("pointercancel",()=>feedPointer("up",0,0));
 /* ================= HAND MODE (optional, MediaPipe Hands) ================= */
-let handOn=false,handPinch=false;
+let handOn=false,handPinch=false,handSmooth=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 $("handBtn").onclick=async()=>{
  if(handOn)return;
@@ -335,14 +440,19 @@ $("handBtn").onclick=async()=>{
   hands.onResults(res=>{
     hx.clearRect(0,0,hc.width,hc.height);
     const lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-    if(!lm){st.textContent="沒看到手，把手放進畫面，喵";cur2.style.display="none";return;}
+    if(!lm){st.textContent="沒看到手，把手放進畫面中央，喵";cur2.style.display="none";handSmooth=null;return;}
+    hx.strokeStyle="rgba(253,224,71,.8)";hx.lineWidth=1;hx.beginPath();hx.moveTo(hc.width/2-7,hc.height/2);hx.lineTo(hc.width/2+7,hc.height/2);hx.moveTo(hc.width/2,hc.height/2-7);hx.lineTo(hc.width/2,hc.height/2+7);hx.stroke();
     hx.fillStyle="#4ade80";for(const p of lm){hx.beginPath();hx.arc(p.x*hc.width,p.y*hc.height,2.4,0,7);hx.fill();}
     const tip=lm[8],thumb=lm[4];
-    const x=(1-tip.x)*SW,y=tip.y*SH;               // mirror to match preview
+    const m=mapHand(tip.x,tip.y);                  // inset-calibrated, mirrored
+    if(handSmooth==null)handSmooth=m;
+    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.6,y:handSmooth.y+(m.y-handSmooth.y)*.6};
+    const x=handSmooth.x,y=handSmooth.y;
     const r=wrap.getBoundingClientRect();
     cur2.style.display="block";cur2.style.left=(x/SW*r.width)+"px";cur2.style.top=(y/SH*r.height)+"px";
-    const pinch=dist(tip.x,tip.y,thumb.x,thumb.y)<0.055;
-    st.textContent=pinch?"捏合中＝按下":"食指移動，捏合＝按下";
+    const pinch=pinchNext(handPinch,dist(tip.x,tip.y,thumb.x,thumb.y));
+    cur2.className=pinch?"pinch":"";
+    st.textContent=pinch?"捏合中＝按下":"手放畫面中央，食指對準綠圈";
     if(pinch&&!handPinch)feedPointer("down",x,y);
     else if(pinch&&handPinch)feedPointer("move",x,y);
     else if(!pinch&&handPinch)feedPointer("up",x,y);
