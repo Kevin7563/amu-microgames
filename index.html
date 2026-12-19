@@ -36,12 +36,13 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
 #fuseBar{height:100%;width:100%;background:repeating-linear-gradient(45deg,#f59e0b 0 8px,#d97706 8px 16px);border-radius:99px}
 #fuseFlame{position:absolute;top:-9px;font-size:18px;transform:translateX(-50%)}
 #ver{text-align:center;color:#8b7bb8;font-size:12px}
-#handBox{position:absolute;right:8px;bottom:8px;width:112px;z-index:7;display:none;background:rgba(0,0,0,.55);border-radius:10px;padding:4px}
+#handBox{position:absolute;right:8px;top:8px;width:92px;opacity:.92;z-index:7;display:none;background:rgba(0,0,0,.55);border-radius:10px;padding:4px}
 #handBox video{width:100%;border-radius:7px;transform:scaleX(-1);display:block}
 #handBox canvas{position:absolute;left:4px;top:4px;width:calc(100% - 8px);transform:scaleX(-1);pointer-events:none}
 #handStatus{font-size:10px;color:#fff;text-align:center;padding:2px 0}
 #cursor{position:absolute;width:26px;height:26px;border:3px solid #4ade80;border-radius:50%;z-index:8;display:none;pointer-events:none;transform:translate(-50%,-50%)}
 #cursor.pinch{background:rgba(74,222,128,.45);width:20px;height:20px}
+#cursor.fist{border:none;width:44px;height:44px;font-size:38px;line-height:44px;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 #demoLabel{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;display:none;background:rgba(49,19,94,.85);border:2px solid #f59e0b;color:#fff;border-radius:999px;padding:5px 16px;font-size:17px;font-weight:900;white-space:nowrap;pointer-events:none}
 #result{flex-direction:column}
 #result .beat{font-size:26px;font-weight:900;color:#fde047;text-shadow:0 2px 0 #b45309,0 4px 14px rgba(0,0,0,.6)}
@@ -72,11 +73,11 @@ canvas#stage{width:100%;height:100%;display:block;touch-action:none}
       <p id="bestLine"></p>
       <button class="bigbtn" id="startBtn">▶ 開始工坊</button>
       <button class="subbtn" id="handBtn">📷 相機手部模式（選配）</button>
-      <p style="font-size:12px">手部模式：手放相機畫面中央，食指對準綠圈游標、拇指食指捏合＝按下。畫面只在本機處理，不上傳。</p>
+      <p style="font-size:12px">手部模式：握拳✊就自動抓到物件，不用對準游標！跟著節拍揮、戳、拉、搖就好。畫面只在本機處理，不上傳。</p>
     </div>
   </div>
   <div id="fuseWrap"><div id="fuseBomb">💣</div><div id="fuseTrack"><div id="fuseBar"></div><div id="fuseFlame">🔥</div></div></div>
-  <div id="ver">v20261219b · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
+  <div id="ver">v20261219c · 阿姆微遊戲工坊 · 最佳紀錄存在你的手機</div>
 </div>
 <script>
 "use strict";
@@ -219,6 +220,69 @@ function demoApply(id,g,p,t){
  else if(id==="balloon"&&p.press)for(const b of g.items)if(dist(p.x,p.y,b.x,b.y)<=b.r+8)b.pop=true;
  else if(id==="fruit")for(const f of g.items)if(dist(p.x,p.y,f.x,f.y)<=f.r)f.cut=true;
 }
+
+/* ---- v_c: fist = auto-grab, rhythm gesture actions (hand mode) ---- */
+/* Chang feedback: aiming a cursor at objects then moving is slow and
+   misjudges. Fist auto-grabs the target; a simple beat-timed motion
+   (thrust / swing / lift / shake) performs the action. Fail only on time. */
+function fistScore(lm){ /* 0..1, fraction of 4 fingers curled */
+ if(!lm||lm.length<21)return 0;
+ const w=lm[0];let curled=0;
+ const F=[[8,6],[12,10],[16,14],[20,18]]; /* tip, pip */
+ for(const[t,p]of F){
+  const dt=dist(lm[t].x,lm[t].y,w.x,w.y),dp=dist(lm[p].x,lm[p].y,w.x,w.y);
+  if(dt<dp*1.12)curled++;} /* open finger: tip far beyond pip; fist: tip folds back */
+ return curled/4;}
+function fistNext(prev,score){return prev?score>0.25:score>=0.75;} /* hysteresis */
+function palmScale(lm){return dist(lm[0].x,lm[0].y,lm[9].x,lm[9].y);} /* grows when hand pushes toward camera */
+const TOOLS={balloon:"📌",fruit:"🔪",stars:"🧺",coins:"🪙",gear:"✊",wipe:"🧽",mole:"🔨",connect:"🖍️",feed:"🍰",mosquito:"✋",zipper:"✊",shake:"🧋"};
+const GEST={swing:520,press:430,lift:55,cd:420}; /* px/s thresholds, forgiving; cd ms between auto-actions */
+function handGesture(g,ev){ /* ev:{type:'on'|'off'|'move',x,y,vx,vy,thrust,t} mutates g, returns action name or null */
+ const id=g.def.id;g.hand={x:ev.x,y:ev.y,fist:ev.type!=="off",tool:TOOLS[id]};
+ const ready=!g.actT||ev.t-g.actT>=GEST.cd;
+ const act=name=>{g.actT=ev.t;return name;};
+ const speed=Math.hypot(ev.vx||0,ev.vy||0);
+ const press=ev.thrust||(ev.vy||0)>GEST.press;      /* push forward or press down */
+ const swing=Math.abs(ev.vx||0)>GEST.swing;          /* fast horizontal wave */
+ if(ev.type==="on"){g.grabY=ev.y;g.grabX=ev.x;g.lastHX=ev.x;g.lastHY=ev.y;g.lastDir=0;
+   if(id==="coins"){g.drag=g.items.find(c=>!c.got)||null;if(g.drag)g.hl={x:g.drag.x,y:g.drag.y,r:44};}
+   if(id==="feed")g.hl={x:g.cake.x,y:g.cake.y,r:52};
+   if(id==="zipper")g.hl={x:g.x,y:g.y,r:48};
+   if(id==="connect"){g.drawing=true;g.path=[{x:g.a.x,y:g.a.y}];}
+   return "grab";}
+ if(ev.type==="off"){g.drag=null;g.hl=null;
+   if(id==="connect"&&!g.done){g.drawing=false;g.path=[];}
+   return "release";}
+ /* move while fist held */
+ const moved=dist(ev.x,ev.y,g.lastHX!=null?g.lastHX:ev.x,g.lastHY!=null?g.lastHY:ev.y);
+ if(id==="balloon"){const b=g.items.find(b=>!b.pop);g.hl=b?{x:b.x,y:b.y,r:b.r+14}:null;
+   if(ready&&press&&b){b.pop=true;return act("pop");}}
+ else if(id==="fruit"){const f=g.items.find(f=>!f.cut);g.hl=f?{x:f.x,y:f.y,r:f.r+14}:null;
+   if(ready&&swing&&f){f.cut=true;return act("cut");}}
+ else if(id==="stars"){g.basketX=clamp(ev.x,45,355);g.hl={x:g.basketX,y:472,r:56};}
+ else if(id==="coins"){if(!g.drag)g.drag=g.items.find(c=>!c.got)||null;
+   if(g.drag){g.drag.x=ev.x;g.drag.y=ev.y;g.hl={x:ev.x,y:ev.y,r:44};
+     if(ev.y<g.pig.y+120||dist(ev.x,ev.y,g.pig.x,g.pig.y)<g.pig.r+30){g.drag.got=true;g.drag=null;g.hl=null;return act("coin");}}}
+ else if(id==="gear"){g.total+=moved/g.r;g.angle+=moved/g.r;g.hl={x:g.cx,y:g.cy,r:g.r+24};}
+ else if(id==="wipe"){const cw=SW/g.cols,ch=SH/g.rows;
+   for(let i=0;i<g.cols;i++)for(let j=0;j<g.rows;j++)
+     if(dist(ev.x,ev.y,(i+.5)*cw,(j+.5)*ch)<72)g.cells[j*g.cols+i]=true;}
+ else if(id==="mole"){const h=g.active>=0?g.holes[g.active]:null;g.hl=h?{x:h.x,y:h.y-8,r:52}:null;
+   if(ready&&press&&h){if(g.isBomb){g.active=-1;g.t=0.15;return act("bombMiss");} /* forgiving: no death, just miss */
+     g.hit++;g.active=-1;g.t=0.12;return act("hit");}}
+ else if(id==="connect"){if(g.drawing){g.path.push({x:ev.x,y:ev.y});
+     if(dist(ev.x,ev.y,g.b.x,g.b.y)<84)g.done=true;}}
+ else if(id==="feed"){g.cake.x=ev.x;g.cake.y=ev.y;g.hl={x:ev.x,y:ev.y,r:52};
+   if(ev.y<g.mouth.y+90||dist(ev.x,ev.y,g.mouth.x,g.mouth.y)<g.mouth.r+30){g.fed=true;return act("fed");}}
+ else if(id==="mosquito"){g.hl={x:g.x,y:g.y,r:48};
+   if(ready&&speed>GEST.swing){g.hit++;g.x=60+g.r()*280;g.y=90+g.r()*330;return act("slap");}}
+ else if(id==="zipper"){g.y=clamp(ev.y,g.top,g.bottom);g.hl={x:g.x,y:g.y,r:48};}
+ else if(id==="shake"){const dx=ev.x-(g.lastHX!=null?g.lastHX:ev.x);
+   if(Math.abs(dx)>6){const dir=Math.sign(dx);
+     g.energy+=Math.abs(dx)*((g.lastDir&&dir!==g.lastDir)?6:2.4);g.lastDir=dir;
+     g.shake=clamp(g.energy/g.need,0,1);}}
+ g.lastHX=ev.x;g.lastHY=ev.y;
+ return null;}
 /* ================= LOGIC END ================= */
 
 /* ================= AUDIO ================= */
@@ -305,6 +369,20 @@ function draw(g){
    ctx.fillStyle="#f97316";const lh=40+170*g.shake;ctx.fillRect(-52,130-lh,104,lh);
    emoji("🧋",0,-30,90);ctx.restore();
    ctx.fillStyle="#7c2d12";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText("搖晃 "+Math.min(100,Math.floor(g.shake*100))+"%",200,44);}
+ if(g.hl){const pu=1+Math.sin(performance.now()/160)*.08;
+   ctx.beginPath();ctx.arc(g.hl.x,g.hl.y,g.hl.r*pu,0,7);
+   ctx.strokeStyle="#fde047";ctx.lineWidth=5;ctx.setLineDash([10,7]);ctx.stroke();ctx.setLineDash([]);}
+ if(g.hand&&g.hand.fist)emoji(g.hand.tool,g.hand.x,g.hand.y-34,46);
+}
+function drawBeat(){ /* pulsing beat ring: act on the flash */
+ if(!AC||!musicTimer)return;
+ const B=60/curBpm,bi=beatInfo(),phase=1-bi.delay/B; /* 0 at beat -> 1 */
+ const a=Math.max(0,1-phase*2.2);
+ ctx.save();
+ ctx.beginPath();ctx.arc(200,34,13+phase*26,0,7);
+ ctx.strokeStyle="rgba(253,224,71,"+(a*.9)+")";ctx.lineWidth=5;ctx.stroke();
+ circle(200,34,11,"rgba(253,224,71,"+(0.35+a*.65)+")");
+ emoji("🎵",200,35,15);ctx.restore();
 }
 
 /* ================= CORE LOOP ================= */
@@ -330,7 +408,7 @@ function nextRound(first){
  /* demo first (full 4 beats first time, short 2 beats after), aligned to beat grid */
  phase="demo";demoDelay=beatInfo().delay;demoDur=flow.demo;phaseT=demoDelay+demoDur;playT=0;
  $("command").style.display="none";$("result").style.display="none";
- const dl=$("demoLabel");dl.textContent=def.cmd+" 示範中…點一下跳過";dl.style.display="block";
+ const dl=$("demoLabel");dl.textContent=def.cmd+(handOn?" 握拳✊跟著做":" 示範中…點一下跳過");dl.style.display="block";
  $("bubble").textContent=def.hint;sfx("cmd");hud();draw(cur);fuse(1);
 }
 function startCountdown(){
@@ -353,7 +431,7 @@ function drawDemo(t){
  ctx.save();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=4;ctx.setLineDash([2,12]);ctx.lineCap="round";
  ctx.beginPath();ctx.moveTo(K[0].x,K[0].y);for(const q of K)ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);
  if(p.press){ctx.beginPath();ctx.arc(p.x,p.y,30,0,7);ctx.strokeStyle="#fde047";ctx.lineWidth=5;ctx.stroke();}
- emoji("👆",p.x,p.y+26,p.press?52:60);ctx.restore();
+ emoji(handOn?(p.press?"✊":"🖐️"):"👆",p.x,p.y+26,p.press?52:60);ctx.restore();
 }
 function fuse(frac){$("fuseBar").style.width=(frac*100)+"%";$("fuseFlame").style.left=(frac*100)+"%";
  $("fuseBar").style.background=frac<.3?"repeating-linear-gradient(45deg,#ef4444 0 8px,#b91c1c 8px 16px)":"";}
@@ -382,9 +460,9 @@ function loop(ts){
   const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
   if(phase==="demo"&&cur){phaseT-=dt;
     const t=clamp((demoDelay+demoDur-phaseT-demoDelay)/demoDur,0,1);
-    if(phaseT<=demoDelay+demoDur)drawDemo(t);else draw(cur);
+    if(phaseT<=demoDelay+demoDur)drawDemo(t);else draw(cur);drawBeat();
     if(phaseT<=0)startCountdown();}
-  else if(phase==="count"&&cur){phaseT-=dt;draw(cur);
+  else if(phase==="count"&&cur){phaseT-=dt;draw(cur);drawBeat();
     const remain=(phaseT-countDelay)/flow.beat; /* 3..0 in beats, aligned to grid */
     const num=remain>2?3:remain>1?2:remain>0?1:0;
     if(num>0&&num!==countShown){countShown=num;
@@ -399,7 +477,7 @@ function loop(ts){
     fuse(Math.max(0,1-playT/limit));
     if(cur.def.win(cur))endRound(true);
     else if((cur.def.fail&&cur.def.fail(cur))||playT>=limit)endRound(false);
-    draw(cur);
+    draw(cur);drawBeat();
   }
   else if(phase==="result"){phaseT-=dt;if(cur)draw(cur);
     if(phaseT<=0){if(lives<=0)gameOver();else{round++;hud();nextRound(false);}}}
@@ -419,13 +497,21 @@ function feedPointer(type,x,y){
  if(cur.def.win(cur))endRound(true);
  else if(cur.def.fail&&cur.def.fail(cur))endRound(false);
 }
+function feedGesture(ev){
+ if(phase==="demo"&&ev.type==="on"){startCountdown();return;}
+ if(phase!=="play"||!cur)return;
+ const a=handGesture(cur,ev);
+ if(a&&a!=="grab"&&a!=="release")sfx("pop");
+ if(cur.def.win(cur))endRound(true);
+ /* hand mode: fail only on time, no bomb death */
+}
 function stagePos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*SW,y:(e.clientY-r.top)/r.height*SH};}
 cv.addEventListener("pointerdown",e=>{e.preventDefault();audioInit();if(phase==="demo"){startCountdown();return;}const p=stagePos(e);feedPointer("down",p.x,p.y);});
 cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch"){const p=stagePos(e);feedPointer("move",p.x,p.y);}});
 cv.addEventListener("pointerup",e=>{const p=stagePos(e);feedPointer("up",p.x,p.y);});
 cv.addEventListener("pointercancel",()=>feedPointer("up",0,0));
 /* ================= HAND MODE (optional, MediaPipe Hands) ================= */
-let handOn=false,handPinch=false,handSmooth=null;
+let handOn=false,handFist=false,handSmooth=null,handPrev=null,handPrevT=0,palmBase=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 $("handBtn").onclick=async()=>{
  if(handOn)return;
@@ -440,27 +526,34 @@ $("handBtn").onclick=async()=>{
   hands.onResults(res=>{
     hx.clearRect(0,0,hc.width,hc.height);
     const lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-    if(!lm){st.textContent="沒看到手，把手放進畫面中央，喵";cur2.style.display="none";handSmooth=null;return;}
-    hx.strokeStyle="rgba(253,224,71,.8)";hx.lineWidth=1;hx.beginPath();hx.moveTo(hc.width/2-7,hc.height/2);hx.lineTo(hc.width/2+7,hc.height/2);hx.moveTo(hc.width/2,hc.height/2-7);hx.lineTo(hc.width/2,hc.height/2+7);hx.stroke();
+    if(!lm){st.textContent="沒看到手，把手放進畫面，喵";cur2.style.display="none";handSmooth=null;
+      if(handFist){handFist=false;feedGesture({type:"off",x:200,y:260,t:performance.now()});}return;}
     hx.fillStyle="#4ade80";for(const p of lm){hx.beginPath();hx.arc(p.x*hc.width,p.y*hc.height,2.4,0,7);hx.fill();}
-    const tip=lm[8],thumb=lm[4];
-    const m=mapHand(tip.x,tip.y);                  // inset-calibrated, mirrored
+    const palm=lm[9]; /* middle knuckle = hand center, stable in fist */
+    const m=mapHand(palm.x,palm.y);
     if(handSmooth==null)handSmooth=m;
-    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.6,y:handSmooth.y+(m.y-handSmooth.y)*.6};
-    const x=handSmooth.x,y=handSmooth.y;
+    handSmooth={x:handSmooth.x+(m.x-handSmooth.x)*.55,y:handSmooth.y+(m.y-handSmooth.y)*.55};
+    const x=handSmooth.x,y=handSmooth.y,now=performance.now();
+    const dtS=handPrev?Math.max(.016,(now-handPrevT)/1000):.033;
+    const vx=handPrev?(x-handPrev.x)/dtS:0,vy=handPrev?(y-handPrev.y)/dtS:0;
+    handPrev={x,y};handPrevT=now;
+    /* thrust: palm grows as hand pushes toward camera */
+    const ps=palmScale(lm);
+    if(palmBase==null)palmBase=ps;
+    const thrust=ps>palmBase*1.16;
+    palmBase=palmBase+(ps-palmBase)*(thrust?.02:.08);
+    const fist=fistNext(handFist,fistScore(lm));
     const r=wrap.getBoundingClientRect();
     cur2.style.display="block";cur2.style.left=(x/SW*r.width)+"px";cur2.style.top=(y/SH*r.height)+"px";
-    const pinch=pinchNext(handPinch,dist(tip.x,tip.y,thumb.x,thumb.y));
-    cur2.className=pinch?"pinch":"";
-    st.textContent=pinch?"捏合中＝按下":"手放畫面中央，食指對準綠圈";
-    if(pinch&&!handPinch)feedPointer("down",x,y);
-    else if(pinch&&handPinch)feedPointer("move",x,y);
-    else if(!pinch&&handPinch)feedPointer("up",x,y);
-    else if(!pinch)feedPointer("move",x,y);        // hover-drag games (basket/wipe) follow finger
-    handPinch=pinch;
+    cur2.className=fist?"fist":"";cur2.textContent=fist?"✊":"";
+    st.textContent=fist?"✊ 抓住啦！跟著節拍動作":"握拳✊自動抓取，不用對準";
+    if(fist&&!handFist)feedGesture({type:"on",x,y,vx,vy,thrust:false,t:now});
+    else if(fist&&handFist)feedGesture({type:"move",x,y,vx,vy,thrust,t:now});
+    else if(!fist&&handFist)feedGesture({type:"off",x,y,vx,vy,thrust:false,t:now});
+    handFist=fist;
   });
-  handOn=true;st.textContent="手部模式開啟，食指當游標，喵";
-  $("handBtn").textContent="📷 手部模式已開啟";
+  handOn=true;st.textContent="握拳✊自動抓取，喵";
+  $("handBtn").textContent="📷 手部模式已開啟（握拳抓取）";
   (async function pump(){while(handOn){try{await hands.send({image:video});}catch(e){}await new Promise(r=>setTimeout(r,33));}})();
  }catch(e){
   st.textContent="相機或模型無法開啟，改用手指觸控玩就好，喵";
@@ -468,7 +561,6 @@ $("handBtn").onclick=async()=>{
   setTimeout(()=>{box.style.display="none";},3500);
  }
 };
-
 </script>
 </body>
 </html>
